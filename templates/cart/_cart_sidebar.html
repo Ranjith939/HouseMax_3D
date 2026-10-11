@@ -1,0 +1,32 @@
+{% if items %}
+  <ul class="flex-1 space-y-4 overflow-y-auto p-4">
+    {% for item in items %}
+      <li class="flex gap-3">
+        <img src="{{ item.product.image }}" alt="{{ item.product.name }}" class="h-16 w-16 rounded-md object-cover" loading="lazy" />
+        <div class="min-w-0 flex-1">
+          <a href="/shop/{{ item.product.pk }}" class="line-clamp-1 font-medium hover:text-primary">{{ item.product.name }}</a>
+          <p class="text-sm text-muted-foreground">{{ item.product.price|inr }}</p>
+          <div class="mt-2 flex items-center gap-2">
+            <button class="btn-icon btn-outline h-7 w-7" hx-post="/cart/update/{{ item.pk }}" hx-vals='{"quantity": "{{ item.quantity|add:-1 }}"}' hx-target="#cart-drawer-body" aria-label="Decrease">{% icon "minus" 14 %}</button>
+            <span class="w-6 text-center text-sm">{{ item.quantity }}</span>
+            <button class="btn-icon btn-outline h-7 w-7" hx-post="/cart/update/{{ item.pk }}" hx-vals='{"quantity": "{{ item.quantity|add:1 }}"}' hx-target="#cart-drawer-body" aria-label="Increase">{% icon "plus" 14 %}</button>
+            <button class="btn-icon btn-ghost ml-auto h-7 w-7 text-destructive" hx-post="/cart/remove/{{ item.pk }}" hx-target="#cart-drawer-body" aria-label="Remove">{% icon "trash" 14 %}</button>
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="space-y-2 border-t border-border p-4">
+    <div class="flex justify-between text-sm"><span>Subtotal ({{ totals.count }} item{{ totals.count|pluralize }})</span><span>{{ totals.subtotal|inr }}</span></div>
+    <div class="flex justify-between text-sm text-muted-foreground"><span>Tax</span><span>{{ totals.tax|inr }}</span></div>
+    <div class="flex justify-between text-lg font-bold"><span>Total</span><span>{{ totals.total|inr }}</span></div>
+    <a href="/payment" class="btn-primary btn-lg mt-2 w-full">Checkout</a>
+  </div>
+{% else %}
+  <div class="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-muted-foreground">
+    {% icon "shopping-bag" 40 %}
+    <p>Your cart is empty</p>
+    <a href="/shop" class="btn-outline">Browse products</a>
+  </div>
+{% endif %}
+{% with cart_count=totals.count %}{% include "cart/_cart_count.html" %}{% endwith %}

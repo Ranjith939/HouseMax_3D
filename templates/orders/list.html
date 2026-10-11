@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Orders | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page pb-12 pt-4">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-4xl font-bold">My Orders</h1>
+      <p class="text-muted-foreground">Track and manage your purchases</p>
+    </div>
+    <form method="get" class="flex gap-2">
+      <select name="status" class="input w-48" data-autosubmit aria-label="Filter by status">
+        <option value="">All orders</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn-outline">Filter</button></noscript>
+    </form>
+  </div>
+
+  {% for order in page.object_list %}
+    <article class="card mb-4 p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold">{{ order.order_number }}</h2>
+          <p class="text-sm text-muted-foreground">Placed {{ order.created_at|date:"j M Y, H:i" }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="badge-{{ order.status }}">{{ order.get_status_display }}</span>
+          <span class="badge-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+        </div>
+      </div>
+      <ul class="my-4 space-y-1 text-sm">
+        {% for item in order.items.all %}<li class="flex justify-between"><span>{{ item.quantity }} × {{ item.product_name }}</span><span>{{ item.total_price|inr }}</span></li>{% endfor %}
+      </ul>
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+        <span class="font-bold">Total {{ order.total_amount|inr }}</span>
+        <a href="/orders/{{ order.pk }}" class="btn-outline btn-sm">{% icon "eye" 14 %} View details</a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="card p-12 text-center">
+      <div class="mb-4 flex justify-center text-muted-foreground">{% icon "package" 48 %}</div>
+      <h2 class="mb-2 text-xl font-semibold">No orders yet</h2>
+      <p class="mb-6 text-muted-foreground">When you place an order it will show up here.</p>
+      <a href="/shop" class="btn-primary">Start shopping</a>
+    </div>
+  {% endfor %}
+  {% include "partials/_pager.html" %}
+</div>
+{% endblock %}

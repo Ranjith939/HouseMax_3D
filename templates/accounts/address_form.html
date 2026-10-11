@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if address %}Edit{% else %}Add{% endif %} Address | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl py-8">
+  <a href="/profile#addresses" class="btn-ghost mb-4 -ml-4">{% icon "arrow-left" 16 %} Back to profile</a>
+  <div class="card p-6">
+    <h1 class="mb-6 text-2xl font-bold">{% if address %}Edit address{% else %}Add a new address{% endif %}</h1>
+    {% include "accounts/_address_fields.html" %}
+  </div>
+</div>
+{% endblock %}

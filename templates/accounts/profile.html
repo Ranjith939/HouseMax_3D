@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}My Profile | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page pb-12 pt-4">
+  <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-4xl font-bold">My Profile</h1>
+      <p class="text-muted-foreground">{{ user.email }} · member since {{ user.created_at|date:"M Y" }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/orders" class="btn-outline">{% icon "package" 16 %} My Orders</a>
+      <form method="post" action="/auth/logout">{% csrf_token %}<button class="btn-outline">{% icon "log-out" 16 %} Sign Out</button></form>
+    </div>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-3">
+    <div class="space-y-8 lg:col-span-2">
+      <section class="card p-6">
+        <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">{% icon "user" 20 %} Personal Information</h2>
+        <form method="post" class="space-y-4">
+          {% csrf_token %}<input type="hidden" name="action" value="profile" />
+          <div class="grid gap-4 md:grid-cols-2">
+            {% include "partials/_field.html" with field=profile_form.first_name %}
+            {% include "partials/_field.html" with field=profile_form.last_name %}
+          </div>
+          {% include "partials/_field.html" with field=profile_form.phone %}
+          {% include "partials/_field.html" with field=profile_form.bio %}
+          <button class="btn-primary">Save changes</button>
+        </form>
+      </section>
+
+      <section id="addresses" class="card p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="flex items-center gap-2 text-xl font-semibold">{% icon "map-pin" 20 %} Addresses</h2>
+          <button type="button" class="btn-outline btn-sm" data-dialog-open="address-dialog">{% icon "plus" 14 %} Add address</button>
+        </div>
+        {% if addresses %}
+          <ul class="grid gap-4 md:grid-cols-2">
+            {% for address in addresses %}
+              <li class="rounded-lg border border-border p-4">
+                <div class="mb-1 flex items-center gap-2">
+                  <h3 class="font-medium">{{ address.name }}</h3>
+                  <span class="badge-muted">{{ address.get_type_display }}</span>
+                  {% if address.is_default %}<span class="badge-primary">Default</span>{% endif %}
+                </div>
+                <p class="text-sm text-muted-foreground">{{ address.one_line }}</p>
+                <div class="mt-3 flex gap-2">
+                  <a href="/profile/addresses/{{ address.pk }}/edit" class="btn-ghost btn-sm">{% icon "edit" 14 %} Edit</a>
+                  <form method="post" action="/profile/addresses/{{ address.pk }}/delete" data-confirm="Delete this address?">{% csrf_token %}
+                    <button class="btn-ghost btn-sm text-destructive">{% icon "trash" 14 %} Delete</button>
+                  </form>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted-foreground">No saved addresses yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="card p-6">
+        <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">{% icon "palette" 20 %} Design Preferences</h2>
+        <form method="post" class="space-y-4">
+          {% csrf_token %}<input type="hidden" name="action" value="preferences" />
+          <div class="grid gap-4 md:grid-cols-2">
+            {% include "partials/_field.html" with field=prefs_form.favorite_style %}
+            {% include "partials/_field.html" with field=prefs_form.budget_range %}
+          </div>
+          <fieldset>
+            <legend class="label">Preferred Room Types</legend>
+            <div class="grid grid-cols-2 gap-2 md:grid-cols-3">
+              {% for choice in prefs_form.room_types %}<label class="flex items-center gap-2 text-sm">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+            </div>
+          </fieldset>
+          <button class="btn-primary">Save preferences</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="space-y-8">
+      <section class="card p-6">
+        <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">{% icon "heart" 20 %} Favorites</h2>
+        {% if favorites %}
+          <ul class="space-y-3">
+            {% for fav in favorites %}
+              <li><a href="/shop/{{ fav.product.pk }}" class="flex items-center gap-3 hover:text-primary">
+                <img src="{{ fav.product.image }}" alt="" class="h-12 w-12 rounded object-cover" loading="lazy" />
+                <span class="flex-1 text-sm">{{ fav.product.name }}</span><span class="text-sm font-medium">{{ fav.product.price|inr }}</span>
+              </a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-sm text-muted-foreground">Tap the heart on any product to save it here.</p>
+        {% endif %}
+      </section>
+
+      <section class="card p-6">
+        <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">{% icon "package" 20 %} Recent Orders</h2>
+        {% for order in recent_orders %}
+          <a href="/orders/{{ order.pk }}" class="mb-2 flex items-center justify-between rounded-md p-2 text-sm hover:bg-muted">
+            <span>{{ order.order_number }}</span><span class="badge-{{ order.status }}">{{ order.get_status_display }}</span>
+          </a>
+        {% empty %}
+          <p class="text-sm text-muted-foreground">No orders yet.</p>
+        {% endfor %}
+      </section>
+
+      <section class="card p-6">
+        <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">{% icon "settings" 20 %} Security</h2>
+        <form method="post" class="space-y-3">
+          {% csrf_token %}<input type="hidden" name="action" value="password" />
+          {% for field in password_form %}{% include "partials/_field.html" %}{% endfor %}
+          <button class="btn-outline w-full">Change password</button>
+        </form>
+        <form method="post" action="/auth/logout-all" class="mt-4" data-confirm="Sign out on all devices?">{% csrf_token %}
+          <button class="btn-ghost w-full text-destructive">Sign out everywhere</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<dialog id="address-dialog" class="modal">
+  <div class="p-6">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold">Add a new address</h2>
+      <button type="button" class="btn-icon btn-ghost" data-dialog-close aria-label="Close">{% icon "x" 18 %}</button>
+    </div>
+    {% include "accounts/_address_fields.html" with form=address_form address=None next="/profile#addresses" %}
+  </div>
+</dialog>
+{% endblock %}

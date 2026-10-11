@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page max-w-4xl pb-12 pt-4">
+  <a href="/orders" class="btn-ghost mb-6 -ml-4">{% icon "arrow-left" 16 %} All orders</a>
+  <div class="card p-6">
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold">{{ order.order_number }}</h1>
+        <p class="text-sm text-muted-foreground">Placed {{ order.created_at|date:"j M Y, H:i" }}</p>
+      </div>
+      <div class="flex gap-2"><span class="badge-{{ order.status }}">{{ order.get_status_display }}</span><span class="badge-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></div>
+    </div>
+
+    <ol class="mb-8 grid grid-cols-4 gap-2 text-center text-xs">
+      {% for step in order.progress %}
+        <li class="rounded-md p-2 {% if step.done %}bg-primary text-primary-foreground{% else %}bg-muted text-muted-foreground{% endif %}">{{ step.name|capfirst }}</li>
+      {% endfor %}
+    </ol>
+
+    <table class="table mb-6">
+      <thead><tr><th>Item</th><th class="text-right">Price</th><th class="text-right">Qty</th><th class="text-right">Total</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{% if item.product %}<a href="/shop/{{ item.product.pk }}" class="hover:text-primary">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}</td>
+            <td class="text-right">{{ item.product_price|inr }}</td><td class="text-right">{{ item.quantity }}</td><td class="text-right">{{ item.total_price|inr }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <div>
+        <h2 class="mb-2 font-semibold">Shipping address</h2>
+        <p class="text-sm text-muted-foreground">{{ order.shipping_address.name }}<br />{{ order.shipping_one_line }}{% if order.shipping_address.phone %}<br />{{ order.shipping_address.phone }}{% endif %}</p>
+        {% if order.notes %}<h2 class="mb-2 mt-4 font-semibold">Notes</h2><p class="text-sm text-muted-foreground">{{ order.notes }}</p>{% endif %}
+      </div>
+      <dl class="space-y-1 text-sm">
+        <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ order.subtotal|inr }}</dd></div>
+        <div class="flex justify-between"><dt>Shipping</dt><dd>{% if order.shipping_amount %}{{ order.shipping_amount|inr }}{% else %}Free{% endif %}</dd></div>
+        <div class="flex justify-between"><dt>Tax</dt><dd>{{ order.tax_amount|inr }}</dd></div>
+        <div class="flex justify-between border-t border-border pt-2 text-lg font-bold"><dt>Total</dt><dd>{{ order.total_amount|inr }}</dd></div>
+      </dl>
+    </div>
+
+    {% if order.is_cancellable %}
+      <form method="post" action="/orders/{{ order.pk }}/cancel" class="mt-6 border-t border-border pt-6" data-confirm="Cancel this order?{% if order.payment_status == 'paid' %} You will be refunded.{% endif %}">
+        {% csrf_token %}<button class="btn-outline text-destructive">{% icon "x" 16 %} Cancel order</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

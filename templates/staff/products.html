@@ -1,0 +1,19 @@
+{% extends "staff/base.html" %}
+{% block staff_title %}Products{% endblock %}
+{% block staff_content %}
+<div class="card p-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+    <h2 class="text-lg font-semibold">Products ({{ page.paginator.count }})</h2>
+    <a href="/admin/products/create" class="btn-primary">{% icon "plus" 16 %} Add product</a>
+  </div>
+  <form class="mb-4 flex flex-wrap gap-3" hx-get="/admin/products" hx-target="#product-rows" hx-push-url="true" hx-trigger="change, input changed delay:300ms from:#staff-q, submit">
+    <input id="staff-q" type="search" name="q" value="{{ q }}" placeholder="Search products…" class="input w-64" />
+    <select name="category" class="input w-56" aria-label="Category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      <option value="none" {% if category == "none" %}selected{% endif %}>Uncategorized</option>
+    </select>
+  </form>
+  <div id="product-rows">{% include "staff/_product_rows.html" %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<tr id="order-{{ order.pk }}">
+  <td class="font-medium">{{ order.order_number }}</td>
+  <td>{{ order.user.email }}</td>
+  <td>{{ order.items.all|length }}</td>
+  <td class="text-right">{{ order.total_amount|inr }}</td>
+  <td><span class="badge-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></td>
+  <td>
+    <form hx-post="/admin/orders/{{ order.pk }}/status" hx-target="#order-{{ order.pk }}" hx-swap="outerHTML" hx-trigger="change" method="post" action="/admin/orders/{{ order.pk }}/status">
+      {% csrf_token %}
+      <select name="status" class="input h-8 w-36 py-0 text-xs" aria-label="Order status">
+        {% for value, label in statuses %}<option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </form>
+  </td>
+  <td class="whitespace-nowrap text-muted-foreground">{{ order.created_at|date:"j M Y" }}</td>
+</tr>

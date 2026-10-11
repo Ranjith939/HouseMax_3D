@@ -1,0 +1,5 @@
+<button type="button" class="btn-icon h-8 w-8 rounded-full bg-white/80 text-foreground hover:bg-white dark:bg-black/50"
+        hx-post="/favorites/toggle/{{ product.pk }}" hx-swap="outerHTML" aria-pressed="{{ is_favorite|yesno:'true,false' }}"
+        aria-label="{% if is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}">
+  {% if is_favorite %}{% icon "heart" 16 "fill-red-500 text-red-500" %}{% else %}{% icon "heart" 16 %}{% endif %}
+</button>

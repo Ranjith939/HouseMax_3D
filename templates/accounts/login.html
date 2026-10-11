@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign In | HOUSEMAX{% endblock %}
+{% block assistant %}{% endblock %}
+{% block content %}
+<div class="container-page flex justify-center py-10">
+  <div class="w-full max-w-md">
+    <div class="mb-8 text-center">
+      <a href="/" class="brand text-3xl">HOUSEMAX</a>
+      <p class="mt-2 text-muted-foreground">Sign in to save designs, track orders and get personalised picks.</p>
+    </div>
+    <div class="card p-6" data-tabs="{{ tab }}">
+      <div class="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        <button type="button" class="tab" data-tab="signin">Sign In</button>
+        <button type="button" class="tab" data-tab="signup">Sign Up</button>
+      </div>
+
+      <form method="post" action="/auth/login" class="space-y-4" data-panel="signin">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+        {% for error in login_form.non_field_errors %}<p class="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{{ error }}</p>{% endfor %}
+        {% include "partials/_field.html" with field=login_form.email %}
+        {% include "partials/_field.html" with field=login_form.password %}
+        <button class="btn-primary w-full">Sign In</button>
+        <p class="text-center text-sm"><a href="/auth/forgot-password" class="text-primary hover:underline">Forgot your password?</a></p>
+      </form>
+
+      <form method="post" action="/auth/register" class="hidden space-y-4" data-panel="signup">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+        <div class="grid grid-cols-2 gap-4">
+          {% include "partials/_field.html" with field=register_form.first_name %}
+          {% include "partials/_field.html" with field=register_form.last_name %}
+        </div>
+        {% include "partials/_field.html" with field=register_form.email %}
+        {% include "partials/_field.html" with field=register_form.password %}
+        <p class="help">At least 8 characters, not too common or entirely numeric.</p>
+        <button class="btn-primary w-full">Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

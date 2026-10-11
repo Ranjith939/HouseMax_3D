@@ -1,0 +1,30 @@
+{# Context: product, favorite_ids, view ("grid" | "list"), q (optional) #}
+<article class="card group overflow-hidden transition-all duration-300 hover:shadow-lg reveal {% if view == 'list' %}flex flex-col sm:flex-row{% endif %}">
+  <div class="relative {% if view == 'list' %}sm:w-56 shrink-0{% endif %}">
+    <a href="/shop/{{ product.pk }}{% if q %}?q={{ q|urlencode }}{% endif %}">
+      <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy" class="w-full object-cover {% if view == 'list' %}h-48{% else %}h-64{% endif %}" />
+    </a>
+    <div class="absolute right-2 top-2 flex items-center gap-2">
+      {% if product.trending %}<span class="badge bg-destructive text-destructive-foreground">Trending</span>{% endif %}
+      {% with is_favorite=product.pk|in_set:favorite_ids %}{% include "catalog/_favorite_button.html" %}{% endwith %}
+    </div>
+  </div>
+  <div class="flex flex-1 flex-col p-4">
+    <a href="/shop/{{ product.pk }}{% if q %}?q={{ q|urlencode }}{% endif %}" class="mb-2 line-clamp-2 text-lg font-semibold hover:text-primary">{{ product.name }}</a>
+    <p class="mb-3 line-clamp-2 text-sm text-muted-foreground">{{ product.description }}</p>
+    <div class="mb-3 flex items-center gap-2">
+      <span class="flex items-center gap-1 text-sm">{% icon "star" 16 "fill-yellow-400 text-yellow-400" %}{{ product.rating|floatformat:1 }}</span>
+      <span class="badge-muted">{{ product.category.name|default:"Uncategorized" }}</span>
+    </div>
+    <div class="mt-auto flex items-center justify-between gap-2">
+      <span class="text-2xl font-bold">{{ product.price|inr }}</span>
+      {% if product.in_stock %}
+        <button class="btn-primary" hx-post="/cart/add" hx-vals='{"product_id": "{{ product.pk }}"}' hx-target="#cart-drawer-body">
+          {% icon "shopping-cart" 16 %} Add to Cart
+        </button>
+      {% else %}
+        <span class="badge-muted">Out of stock</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

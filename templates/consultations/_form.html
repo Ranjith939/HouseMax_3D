@@ -1,0 +1,19 @@
+<form hx-post="/consultation" hx-target="this" hx-swap="outerHTML" class="space-y-4" novalidate>
+  {% csrf_token %}
+  <div class="hidden" aria-hidden="true">{{ form.website }}</div>
+  {% if form.non_field_errors %}<p class="field-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  <div class="grid gap-4 md:grid-cols-2">
+    {% include "partials/_field.html" with field=form.name required=True %}
+    {% include "partials/_field.html" with field=form.email required=True %}
+    {% include "partials/_field.html" with field=form.phone %}
+    {% include "partials/_field.html" with field=form.room_type required=True %}
+    {% include "partials/_field.html" with field=form.style %}
+    {% include "partials/_field.html" with field=form.budget %}
+  </div>
+  {% include "partials/_field.html" with field=form.timeline %}
+  {% include "partials/_field.html" with field=form.message required=True %}
+  <div class="flex gap-3 pt-2">
+    <button class="btn-primary flex-1">{% icon "calendar" 16 %} Request Free Consultation <span class="spinner htmx-indicator h-4 w-4"></span></button>
+    <button type="button" class="btn-outline" data-dialog-close>{% icon "x" 16 %} Cancel</button>
+  </div>
+</form>

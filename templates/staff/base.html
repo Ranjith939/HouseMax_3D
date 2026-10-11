@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{% block staff_title %}Dashboard{% endblock %} | HOUSEMAX Admin{% endblock %}
+{% block assistant %}{% endblock %}
+{% block content %}
+<div class="container-page pb-12 pt-4">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-4xl font-bold">Admin Dashboard</h1>
+    {% if user.role == "admin" %}<a href="/django-admin/" class="btn-ghost btn-sm">Django admin →</a>{% endif %}
+  </div>
+  <nav class="mb-8 inline-flex flex-wrap gap-1 rounded-lg bg-muted p-1">
+    <a href="/admin" class="tab {% if request.path == '/admin' %}is-active{% endif %}">Overview</a>
+    <a href="/admin/products" class="tab {% active '/admin/products' %}">Products</a>
+    <a href="/admin/orders" class="tab {% active '/admin/orders' %}">Orders</a>
+    <a href="/admin/users" class="tab {% active '/admin/users' %}">Users</a>
+    <a href="/admin/consultations" class="tab {% active '/admin/consultations' %}">Consultations</a>
+  </nav>
+  {% block staff_content %}{% endblock %}
+</div>
+{% endblock %}

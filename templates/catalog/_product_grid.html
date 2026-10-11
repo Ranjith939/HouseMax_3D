@@ -1,0 +1,13 @@
+{% if page.object_list %}
+  <p class="mb-4 text-sm text-muted-foreground">{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}{% if q %} for “{{ q }}”{% endif %}</p>
+  <div class="grid gap-6 {% if view == 'list' %}grid-cols-1{% else %}grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4{% endif %}">
+    {% for product in page.object_list %}{% include "catalog/_product_card.html" %}{% endfor %}
+  </div>
+  {% include "partials/_pager.html" with hx_target="#product-grid" %}
+{% else %}
+  <div class="py-12 text-center">
+    <p class="text-lg text-muted-foreground">No products found</p>
+    <p class="text-muted-foreground">Try adjusting your search or filters</p>
+  </div>
+{% endif %}
+{% if oob_filters %}{% include "catalog/_filter_row.html" with oob=True %}{% endif %}

@@ -1,0 +1,27 @@
+<div id="shop-filter-row" class="flex flex-wrap gap-4"{% if oob %} hx-swap-oob="true"{% endif %}>
+      <select name="category" class="input w-48" aria-label="Category">
+        <option value="">All Categories</option>
+        {% for category in categories %}<option value="{{ category.pk }}" {% if selected_category.pk == category.pk %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+      </select>
+      {% if selected_category and selected_category.subcategories.all %}
+        <select name="subcategory" class="input w-48" aria-label="Subcategory">
+          <option value="">All Subcategories</option>
+          {% for sub in selected_category.subcategories.all %}<option value="{{ sub.pk }}" {% if subcategory == sub.pk|stringformat:"s" %}selected{% endif %}>{{ sub.name }}</option>{% endfor %}
+        </select>
+      {% endif %}
+      <select name="sort" class="input w-48" aria-label="Sort by">
+        <option value="popularity" {% if sort == "popularity" %}selected{% endif %}>Most Popular</option>
+        <option value="rating" {% if sort == "rating" %}selected{% endif %}>Highest Rated</option>
+        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+      </select>
+      <div class="flex rounded-lg border border-border" role="radiogroup" aria-label="View">
+        <label class="btn-sm btn {% if view == 'grid' %}bg-primary text-primary-foreground{% else %}hover:bg-muted{% endif %}">
+          <input type="radio" name="view" value="grid" class="sr-only" {% if view == 'grid' %}checked{% endif %} />{% icon "grid" 16 %}<span class="sr-only">Grid</span>
+        </label>
+        <label class="btn-sm btn {% if view == 'list' %}bg-primary text-primary-foreground{% else %}hover:bg-muted{% endif %}">
+          <input type="radio" name="view" value="list" class="sr-only" {% if view == 'list' %}checked{% endif %} />{% icon "list" 16 %}<span class="sr-only">List</span>
+        </label>
+      </div>
+      <noscript><button class="btn-primary">Apply</button></noscript>
+    </div>

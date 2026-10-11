@@ -1,0 +1,17 @@
+<form method="post" action="{% if address %}/profile/addresses/{{ address.pk }}/edit{% else %}/profile/addresses/new{% endif %}" class="space-y-4">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+  <div class="grid gap-4 md:grid-cols-2">
+    {% include "partials/_field.html" with field=form.type %}
+    {% include "partials/_field.html" with field=form.name %}
+  </div>
+  {% include "partials/_field.html" with field=form.address %}
+  <div class="grid gap-4 md:grid-cols-3">
+    {% include "partials/_field.html" with field=form.city %}
+    {% include "partials/_field.html" with field=form.state %}
+    {% include "partials/_field.html" with field=form.zip_code %}
+  </div>
+  {% include "partials/_field.html" with field=form.country %}
+  {% include "partials/_field.html" with field=form.is_default %}
+  <div class="flex gap-3"><button class="btn-primary">Save address</button><button type="button" class="btn-outline" data-dialog-close>Cancel</button></div>
+</form>
