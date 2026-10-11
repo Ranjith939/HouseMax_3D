@@ -130,7 +130,7 @@
   .meta-list { @apply grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm; }
   .meta-list dt { @apply text-muted-foreground; }
   .skip-link { @apply sr-only rounded-md bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]; }
-  .nav-menu { @apply absolute left-1/2 top-full z-50 mt-3 hidden w-64 -translate-x-1/2 rounded-lg border border-border bg-card p-2 shadow-xl; }
+  .nav-menu { @apply absolute left-1/2 top-full z-50 mt-3 w-64 -translate-x-1/2 rounded-lg border border-border bg-card p-2 shadow-xl; }
   .nav-menu a { @apply block rounded-md px-3 py-2 text-sm hover:bg-muted; }
   .nav-menu a small { @apply block text-xs text-muted-foreground; }
   .notice { @apply rounded-md border border-border bg-stone px-4 py-3 text-sm; }
