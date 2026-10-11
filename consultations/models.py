@@ -52,3 +52,43 @@ class DesignConsultation(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.get_room_type_display()})"
+
+
+class Enquiry(models.Model):
+    """General contact form submissions (the consultation form remains for design bookings)."""
+
+    class Type(models.TextChoices):
+        DESIGN = "design", "Interior design project"
+        CONSULTATION = "consultation", "Book a consultation"
+        ORDER = "order", "Order or delivery"
+        PRODUCT = "product", "Product question"
+        PARTNERSHIP = "partnership", "Partnership or trade"
+        OTHER = "other", "Something else"
+
+    class Status(models.TextChoices):
+        NEW = "new", "New"
+        REPLIED = "replied", "Replied"
+        CLOSED = "closed", "Closed"
+
+    BUDGETS = DesignConsultation.BUDGETS
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="enquiries")
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20, blank=True)
+    enquiry_type = models.CharField(max_length=14, choices=Type.choices, default=Type.DESIGN)
+    subject = models.CharField(max_length=160)
+    message = models.TextField(max_length=4000)
+    budget = models.CharField(max_length=20, choices=BUDGETS, blank=True)
+    reference = models.CharField(max_length=120, blank=True, help_text="Project or order the enquiry relates to")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "enquiries"
+
+    def __str__(self):
+        return f"{self.subject} ({self.email})"

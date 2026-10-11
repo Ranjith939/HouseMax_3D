@@ -1,0 +1,4 @@
+<button type="button" class="btn-icon h-8 w-8 rounded-full bg-white/90 text-ink hover:bg-white" hx-post="/gallery/save/{{ image.pk }}" hx-swap="outerHTML"
+        aria-pressed="{{ is_saved|yesno:'true,false' }}" aria-label="{% if is_saved %}Remove from saved designs{% else %}Save this design{% endif %}">
+  {% if is_saved %}{% icon "heart" 16 "fill-red-500 text-red-500" %}{% else %}{% icon "heart" 16 %}{% endif %}
+</button>

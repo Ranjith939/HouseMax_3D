@@ -2,6 +2,13 @@
 {% block title %}{{ product.name }} | HOUSEMAX{% endblock %}
 {% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
 {% block og_title %}{{ product.name }}{% endblock %}
+{% block head_js %}
+<script type="application/ld+json" nonce="{{ csp_nonce }}">
+{"@context": "https://schema.org", "@type": "Product", "name": "{{ product.name|escapejs }}", "description": "{{ product.description|escapejs }}",
+ "image": "{{ SITE_URL }}{{ product.image|escapejs }}", "category": "{{ product.category.name|default:''|escapejs }}",
+ "offers": {"@type": "Offer", "priceCurrency": "INR", "price": "{{ product.price }}", "availability": "https://schema.org/{% if product.in_stock %}InStock{% else %}OutOfStock{% endif %}", "url": "{{ SITE_URL }}{{ request.path }}"}}
+</script>
+{% endblock %}
 {% block content %}
 <div class="container-page pb-12 pt-4">
   <a href="/shop" class="btn-ghost mb-6 -ml-4">{% icon "arrow-left" 16 %} Back to Shop</a>
@@ -23,6 +30,13 @@
       </div>
       <p class="text-3xl font-bold">{{ product.price|inr }}</p>
       <p class="text-lg text-muted-foreground">{{ product.description }}</p>
+      {% if product.dimensions or product.material or product.color %}
+        <dl class="meta-list">
+          {% if product.dimensions %}<dt>Dimensions</dt><dd>{{ product.dimensions }}</dd>{% endif %}
+          {% if product.material %}<dt>Material</dt><dd>{{ product.material }}</dd>{% endif %}
+          {% if product.color %}<dt>Colour</dt><dd>{{ product.color }}</dd>{% endif %}
+        </dl>
+      {% endif %}
       {% if product.tags %}<div class="flex flex-wrap gap-2">{% for tag in product.tags %}<a href="/shop?search={{ tag|urlencode }}" class="badge border border-border">#{{ tag }}</a>{% endfor %}</div>{% endif %}
       <p class="text-sm {% if product.in_stock %}text-green-600{% else %}text-destructive{% endif %}">{% if product.in_stock %}{{ product.stock_quantity }} in stock{% else %}Out of stock{% endif %}</p>
       {% if product.in_stock %}

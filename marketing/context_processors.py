@@ -4,6 +4,8 @@ from django.utils.functional import SimpleLazyObject
 from cart.models import CartItem
 from search.models import UserFavorite
 
+from .navigation import NAV_GROUPS, NAV_LINKS
+
 
 def site(request):
     user = getattr(request, "user", None)
@@ -15,6 +17,8 @@ def site(request):
         "GA_MEASUREMENT_ID": settings.GA_MEASUREMENT_ID,
         "cart_count": cart_count,
         "csp_nonce": getattr(request, "csp_nonce", ""),
+        "nav_groups": NAV_GROUPS,
+        "nav_links": NAV_LINKS,
         # Lazy so pages without product cards don't pay for the query.
         "favorite_ids": SimpleLazyObject(lambda: _favorite_ids(user)),
     }

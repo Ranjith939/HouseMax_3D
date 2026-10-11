@@ -1,0 +1,36 @@
+{% load static %}
+<section data-story class="story relative" aria-labelledby="story-title">
+  <h2 id="story-title" class="sr-only">From empty shell to finished interior</h2>
+  <a href="#after-story" class="skip-link">Skip the 3D story</a>
+
+  {# 3D mode (enabled by story.js on capable desktops): a sticky canvas over a tall scroll track #}
+  <div class="story-stage" data-story-stage aria-hidden="true">
+    <canvas class="h-full w-full"></canvas>
+    {% for point, label in story_labels %}
+      <span class="story-label" data-point="{{ point }}"><span>{{ label }}</span></span>
+    {% endfor %}
+    <ol class="story-dots">{% for scene in story_scenes %}<li data-dot></li>{% endfor %}</ol>
+  </div>
+
+  <div class="story-copy">
+    {% for scene in story_scenes %}
+      <article class="story-scene" data-scene>
+        <figure class="story-still media-frame aspect-[16/10]">
+          <img src="{% static scene.image %}" alt="{{ scene.kicker }}: rendered stage {{ forloop.counter }} of the HOUSEMAX living room" loading="lazy" width="1600" height="1000" />
+        </figure>
+        <div class="story-text">
+          <p class="eyebrow">{{ forloop.counter|stringformat:"02d" }} · {{ scene.kicker }}</p>
+          <p class="display-lg">{{ scene.heading }}</p>
+          <p class="lede mt-4">{{ scene.body }}</p>
+          {% if forloop.last %}
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="/studio" class="btn-primary btn-lg">Start Your Design</a>
+              <a href="/explore-3d" class="btn-outline btn-lg">Explore the room in 3D</a>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+<div id="after-story"></div>

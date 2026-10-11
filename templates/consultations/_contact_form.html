@@ -1,0 +1,30 @@
+<div id="contact-form-wrap" aria-live="polite">
+{% if sent %}
+  <div class="py-10 text-center" role="status">
+    <div class="mb-4 flex justify-center text-green-600">{% icon "check-circle" 48 %}</div>
+    <h2 class="display-md">Thank you, we've received your message.</h2>
+    <p class="mt-3 text-muted-foreground">We'll reply to the email address you gave us.</p>
+    <a href="/" class="btn-outline mt-8">Back to home</a>
+  </div>
+{% else %}
+  <form method="post" action="/contact" hx-post="/contact" hx-target="#contact-form-wrap" hx-swap="outerHTML" hx-indicator="#contact-sending" class="space-y-5" novalidate>
+    {% csrf_token %}
+    <div class="hidden" aria-hidden="true">{{ form.website }}</div>
+    {% if form.errors %}<p class="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">Please check the highlighted fields.</p>{% endif %}
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% include "partials/_field.html" with field=form.name %}
+      {% include "partials/_field.html" with field=form.email %}
+      {% include "partials/_field.html" with field=form.phone %}
+      {% include "partials/_field.html" with field=form.enquiry_type %}
+    </div>
+    {% include "partials/_field.html" with field=form.subject %}
+    {% include "partials/_field.html" with field=form.message %}
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% include "partials/_field.html" with field=form.budget %}
+      {% include "partials/_field.html" with field=form.reference %}
+    </div>
+    <p class="help">We use your details only to reply to this enquiry.</p>
+    <button class="btn-primary btn-lg w-full sm:w-auto">Send message <span id="contact-sending" class="htmx-indicator spinner h-4 w-4 border-white border-t-transparent"></span></button>
+  </form>
+{% endif %}
+</div>

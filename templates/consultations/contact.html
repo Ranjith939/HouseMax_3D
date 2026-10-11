@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Contact | HOUSEMAX{% endblock %}
+{% block description %}Contact HOUSEMAX about an interior design project, a consultation, an order or a product question.{% endblock %}
+{% block content %}
+<div class="container-wide grid gap-16 pb-16 pt-10 md:pt-16 lg:grid-cols-[1fr_1.2fr]">
+  <div>
+    <p class="eyebrow">Contact</p>
+    <h1 class="display-xl">Let's talk<br />about your space.</h1>
+    <p class="lede mt-6 max-w-md">Tell us what you're planning, whether it's one room or a whole home, an order question or a partnership idea. A member of the team replies by email.</p>
+    <div class="mt-10 space-y-8">
+      <div>
+        <h2 class="label">Prefer to start visually?</h2>
+        <ul class="space-y-2 text-sm">
+          <li><a class="link-arrow" href="/studio">Upload a photo to the AI Design Studio</a></li>
+          <li><a class="link-arrow" href="/consultation">Book a free design consultation</a></li>
+          <li><a class="link-arrow" href="/orders">Track an order</a></li>
+        </ul>
+      </div>
+      {% if contact.email or contact.phone or contact.address %}
+        <dl class="meta-list">
+          {% if contact.email %}<dt>Email</dt><dd><a href="mailto:{{ contact.email }}" class="hover:text-primary">{{ contact.email }}</a></dd>{% endif %}
+          {% if contact.phone %}<dt>Phone</dt><dd><a href="tel:{{ contact.phone }}" class="hover:text-primary">{{ contact.phone }}</a></dd>{% endif %}
+          {% if contact.address %}<dt>Studio</dt><dd>{{ contact.address }}</dd>{% endif %}
+          {% if contact.hours %}<dt>Hours</dt><dd>{{ contact.hours }}</dd>{% endif %}
+        </dl>
+      {% endif %}
+      {% if contact.instagram or contact.pinterest or contact.facebook %}
+        <ul class="flex gap-4 text-sm">
+          {% if contact.instagram %}<li><a href="{{ contact.instagram }}" rel="noopener" class="link-arrow">Instagram</a></li>{% endif %}
+          {% if contact.pinterest %}<li><a href="{{ contact.pinterest }}" rel="noopener" class="link-arrow">Pinterest</a></li>{% endif %}
+          {% if contact.facebook %}<li><a href="{{ contact.facebook }}" rel="noopener" class="link-arrow">Facebook</a></li>{% endif %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+  <div class="rounded-lg border border-border bg-card p-6 md:p-10">{% include "consultations/_contact_form.html" %}</div>
+</div>
+{% endblock %}

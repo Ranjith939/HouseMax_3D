@@ -194,3 +194,26 @@ def address_delete(request, address_id):
         first.save()
     messages.success(request, "Address removed.")
     return redirect("/profile#addresses")
+
+
+@login_required
+def dashboard(request):
+    """Everything the signed-in user has saved, scoped to request.user."""
+    from consultations.models import DesignConsultation, Enquiry
+    from inspiration.models import Project, SavedDesign
+    from inspiration.views import RECENT_KEY
+
+    user = request.user
+    recent_slugs = request.session.get(RECENT_KEY, [])
+    recent = sorted(Project.objects.filter(slug__in=recent_slugs).prefetch_related("images"),
+                    key=lambda p: recent_slugs.index(p.slug))
+    return render(request, "accounts/dashboard.html", {
+        "sessions": user.design_sessions.all()[:6],
+        "session_count": user.design_sessions.count(),
+        "saved_designs": SavedDesign.objects.filter(user=user).select_related("image__project")[:8],
+        "plans": user.plans.all()[:6],
+        "favorites": UserFavorite.objects.filter(user=user).select_related("product")[:8],
+        "recent_projects": recent[:4],
+        "orders": user.orders.all()[:4],
+        "requests": [*Enquiry.objects.filter(user=user)[:5], *DesignConsultation.objects.filter(user=user)[:5]],
+    })

@@ -1,0 +1,6 @@
+{% if not generation_available %}
+  <div class="notice-dev" role="status">
+    <p class="font-medium">AI generation is not connected in this environment.</p>
+    <p class="mt-1 text-muted-foreground">You can upload a photo and build the full brief, and it's saved to your account, but no design will be generated until an image service is configured (<code>OPENAI_API_KEY</code>). Nothing shown here is a simulated result.</p>
+  </div>
+{% endif %}

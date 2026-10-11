@@ -1,29 +1,30 @@
-<footer class="mt-20 border-t border-border bg-card">
-  <div class="container-page py-12">
-    <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
-      <div>
-        <h3 class="brand mb-4 text-xl">HOUSEMAX</h3>
-        <p class="text-sm text-muted-foreground">Transform your space with expert interior design and premium products.</p>
+<footer class="mt-24 border-t border-border bg-stone">
+  <div class="container-wide py-16">
+    <div class="grid gap-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div class="max-w-xs">
+        <a href="/" class="brand text-2xl">HOUSEMAX</a>
+        <p class="mt-4 text-sm text-muted-foreground">Interior design, 3D visualisation and curated furniture in one place: from first idea to finished room.</p>
+        <a href="/consultation" class="link-arrow mt-6 text-sm">Book a free consultation</a>
       </div>
+      {% for group in nav_groups %}
+        <div>
+          <h2 class="mb-4 text-sm font-semibold" style="font-family:var(--font-sans)">{{ group.label }}</h2>
+          <ul class="space-y-2.5 text-sm">{% for item in group.items %}<li><a href="{{ item.href }}" class="text-muted-foreground hover:text-foreground">{{ item.label }}</a></li>{% endfor %}</ul>
+        </div>
+      {% endfor %}
       <div>
-        <h4 class="mb-4 font-semibold">Quick Links</h4>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/shop" class="text-muted-foreground hover:text-primary">Shop</a></li>
-          <li><a href="/planner" class="text-muted-foreground hover:text-primary">3D Planner</a></li>
-          <li><a href="/profile" class="text-muted-foreground hover:text-primary">My Account</a></li>
+        <h2 class="mb-4 text-sm font-semibold" style="font-family:var(--font-sans)">HOUSEMAX</h2>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="/about" class="text-muted-foreground hover:text-foreground">About</a></li>
+          <li><a href="/contact" class="text-muted-foreground hover:text-foreground">Contact</a></li>
+          <li><a href="/dashboard" class="text-muted-foreground hover:text-foreground">My account</a></li>
+          <li><a href="/orders" class="text-muted-foreground hover:text-foreground">Orders & returns</a></li>
         </ul>
-      </div>
-      <div>
-        <h4 class="mb-4 font-semibold">Support</h4>
-        <ul class="space-y-2 text-sm text-muted-foreground">
-          <li>Help Center</li><li>Returns</li><li><a href="/consultation" class="hover:text-primary">Contact Us</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="mb-4 font-semibold">Connect</h4>
-        <ul class="space-y-2 text-sm text-muted-foreground"><li>Instagram</li><li>Pinterest</li><li>Facebook</li></ul>
       </div>
     </div>
-    <div class="mt-8 border-t border-border pt-8 text-center text-sm text-muted-foreground">© {% now "Y" %} HOUSEMAX. All rights reserved.</div>
+    <div class="mt-14 flex flex-col justify-between gap-4 border-t border-border pt-8 text-xs text-muted-foreground sm:flex-row">
+      <p>© {% now "Y" %} HOUSEMAX. Prices in INR, including applicable taxes at checkout.</p>
+      <p>Imagery on this site is rendered from original HOUSEMAX 3D scenes.</p>
+    </div>
   </div>
 </footer>

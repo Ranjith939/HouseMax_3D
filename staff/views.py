@@ -216,3 +216,29 @@ def update_consultation_status(request, consultation_id):
         consultation.save(update_fields=["status", "updated_at"])
         messages.success(request, f"Consultation from {consultation.name} marked {status}.")
     return redirect_back(request, "/admin/consultations")
+
+
+@staff_required
+def enquiries(request):
+    from consultations.models import Enquiry
+
+    qs = Enquiry.objects.select_related("user")
+    status = request.GET.get("status", "")
+    if status in Enquiry.Status.values:
+        qs = qs.filter(status=status)
+    page = paginate(request, qs, per_page=20)
+    return render(request, "staff/enquiries.html", {"status": status, "statuses": Enquiry.Status.choices,
+                                                    **page_info(request, page)})
+
+
+@staff_required
+@require_POST
+def update_enquiry_status(request, enquiry_id):
+    from consultations.models import Enquiry
+
+    enquiry = get_object_or_404(Enquiry, pk=enquiry_id)
+    if request.POST.get("status") in Enquiry.Status.values:
+        enquiry.status = request.POST["status"]
+        enquiry.save(update_fields=["status"])
+        messages.success(request, f"Enquiry from {enquiry.name} marked {enquiry.get_status_display().lower()}.")
+    return redirect_back(request, "/admin/enquiries")

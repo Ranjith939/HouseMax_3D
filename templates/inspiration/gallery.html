@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Design Gallery | HOUSEMAX{% endblock %}
+{% block description %}Explore HOUSEMAX concept interiors: living rooms, bedrooms, kitchens, dining rooms, bathrooms and home offices, filtered by style.{% endblock %}
+{% block head_js %}<script src="{% static 'js/gallery.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="container-wide pb-10 pt-10 md:pt-16">
+  <p class="eyebrow">Inspiration</p>
+  <div class="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
+    <h1 class="display-xl">Rooms worth<br /><em class="text-primary">living in.</em></h1>
+    <p class="lede">Concept interiors rendered from the HOUSEMAX 3D studio. Filter by room and style, open any view full screen, and start a design that builds on it.</p>
+  </div>
+</header>
+
+<section class="container-wide" aria-label="Gallery filters">
+  <form id="gallery-filters" action="/gallery" method="get" class="space-y-4 border-y border-border py-5"
+        hx-get="/gallery" hx-target="#gallery-results" hx-push-url="true" hx-trigger="change, submit, input changed delay:300ms from:#gallery-q">
+    <div class="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Room type">
+      <label class="chip {% if not room %}is-active{% endif %}"><input type="radio" name="room" value="" class="sr-only" {% if not room %}checked{% endif %} />All rooms</label>
+      {% for value, label in rooms %}<label class="chip {% if room == value %}is-active{% endif %}"><input type="radio" name="room" value="{{ value }}" class="sr-only" {% if room == value %}checked{% endif %} />{{ label }}</label>{% endfor %}
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <label class="sr-only" for="gallery-q">Search</label>
+      <input id="gallery-q" type="search" name="q" value="{{ q }}" placeholder="Search walnut, marble, evening…" class="input w-full sm:w-72" />
+      <select name="style" class="input w-full sm:w-48" aria-label="Interior style">
+        <option value="">All styles</option>
+        {% for value, label in styles %}<option value="{{ value }}" {% if style == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <select name="kind" class="input w-full sm:w-56" aria-label="Home type">
+        <option value="">All homes</option>
+        {% for value, label in kinds %}<option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}s</option>{% endfor %}
+      </select>
+      <select name="sort" class="input w-full sm:w-44" aria-label="Sort">
+        <option value="featured" {% if sort == "featured" %}selected{% endif %}>Featured first</option>
+        <option value="project" {% if sort == "project" %}selected{% endif %}>By project</option>
+        <option value="az" {% if sort == "az" %}selected{% endif %}>A–Z</option>
+      </select>
+      <noscript><button class="btn-outline">Apply</button></noscript>
+    </div>
+  </form>
+</section>
+
+<section id="gallery-results" class="container-wide pt-8" aria-live="polite">{% include "inspiration/_gallery_results.html" %}</section>
+
+<dialog id="lightbox" class="lightbox" aria-label="Full-screen image">
+  <figure class="relative flex h-full w-full flex-col">
+    <img data-lb-img alt="" class="min-h-0 flex-1 object-contain" />
+    <figcaption class="flex flex-wrap items-center justify-between gap-4 bg-ink px-6 py-4 text-sm text-white">
+      <div><p class="font-display text-lg" data-lb-title></p><p class="text-white/70" data-lb-meta></p></div>
+      <div class="flex items-center gap-3"><a data-lb-project class="link-arrow text-white">View project</a><a data-lb-studio class="btn-primary btn-sm">Design a similar space</a></div>
+    </figcaption>
+    <button type="button" class="lb-btn left-4" data-lb-prev aria-label="Previous image">‹</button>
+    <button type="button" class="lb-btn right-4" data-lb-next aria-label="Next image">›</button>
+    <button type="button" class="lb-btn right-4 top-4 translate-y-0" data-lb-close aria-label="Close">✕</button>
+  </figure>
+</dialog>
+{% endblock %}

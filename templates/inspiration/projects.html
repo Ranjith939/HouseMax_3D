@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Projects | HOUSEMAX{% endblock %}
+{% block description %}HOUSEMAX concept projects: apartments, villas and family homes designed and rendered in our 3D studio.{% endblock %}
+{% block content %}
+<header class="container-wide pb-12 pt-10 md:pt-16">
+  <p class="eyebrow">Projects</p>
+  <div class="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
+    <h1 class="display-xl">Whole homes,<br />designed as one.</h1>
+    <p class="lede">Each concept project follows one brief through every room, from the material palette to the lighting at night. All are designed and rendered by HOUSEMAX.</p>
+  </div>
+  <nav class="mt-10 flex flex-wrap gap-2" aria-label="Filter by style">
+    <a href="/projects" class="chip {% if not style %}is-active{% endif %}">All styles</a>
+    {% for value, label in styles %}<a href="/projects?style={{ value }}" class="chip {% if style == value %}is-active{% endif %}">{{ label }}</a>{% endfor %}
+  </nav>
+</header>
+
+<div class="container-wide space-y-24 md:space-y-32">
+  {% for project in projects %}
+    {% with hero=project.hero %}
+    <article class="project-row group grid items-center gap-8 md:grid-cols-12 {% cycle '' 'is-flipped' %}">
+      <a href="{{ project.get_absolute_url }}" class="media-frame aspect-[16/10] md:col-span-8 {% cycle '' 'md:order-2' %}">
+        {% if hero %}<img src="{{ hero.url }}" alt="{{ hero.alt }}" loading="lazy" width="1600" height="1000" />{% endif %}
+      </a>
+      <div class="md:col-span-4">
+        <p class="eyebrow">{{ project.get_kind_display }} · {{ project.get_style_display }}</p>
+        <h2 class="display-lg"><a href="{{ project.get_absolute_url }}" class="hover:text-primary">{{ project.title }}</a></h2>
+        <p class="lede mt-4 !text-base md:!text-lg">{{ project.summary }}</p>
+        <div class="mt-6 flex gap-1.5" aria-label="Material palette">
+          {% for c in project.palette %}<span class="h-8 w-8 rounded-full border border-black/10" style="background:{{ c.hex }}" title="{{ c.name }}"></span>{% endfor %}
+        </div>
+        <p class="mt-6 text-sm text-muted-foreground">{{ project.images.all|length }} views{% if project.area_sqm %} · {{ project.area_sqm }} m²{% endif %} · Concept project</p>
+        <a href="{{ project.get_absolute_url }}" class="link-arrow mt-4">Explore the project</a>
+      </div>
+    </article>
+    {% endwith %}
+  {% empty %}
+    <p class="text-muted-foreground">No projects in this style yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -36,3 +36,18 @@ AI_FALLBACK = (
     "I can help with colour palettes, layouts and furniture picks. Try asking for product recommendations, "
     "or open the 3D planner to sketch your room."
 )
+
+PRINCIPLES = [
+    ("Architecture first", "Good rooms start with proportion, light and circulation. We design the envelope before we choose a single cushion."),
+    ("Technology as a sketchbook", "3D scenes and AI tools let you try ideas quickly and cheaply. They're for exploring, and the decisions stay yours."),
+    ("Personal, not generic", "Your routines, your light, your budget. Every suggestion is shaped by the brief you give us, not a trend."),
+    ("Materials you can trust", "Every finish in our library is described honestly: how it looks, how it ages and how to care for it."),
+]
+
+PROCESS = [
+    ("Inspiration", "Browse the gallery and projects, save what moves you.", "/gallery"),
+    ("Brief", "Upload your room and tell the studio the style, palette and budget.", "/studio"),
+    ("Visualisation", "See finishes on real surfaces in the 3D explorer, or plan your layout in the planner.", "/explore-3d"),
+    ("Refinement", "Work with a designer to resolve the details.", "/contact?enquiry=design"),
+    ("Your room", "Order the pieces from the shop and track delivery.", "/shop"),
+]

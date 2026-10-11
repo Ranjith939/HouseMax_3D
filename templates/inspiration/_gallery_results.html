@@ -1,0 +1,33 @@
+{% load static %}
+<p class="mb-6 text-sm text-muted-foreground">{{ images|length }} view{{ images|length|pluralize }}{% if q %} matching “{{ q }}”{% endif %} · <span class="badge-muted">Concept renders</span></p>
+{% if images %}
+  <ul class="gallery-grid">
+    {% for image in images %}
+      <li class="gallery-item {% if image.featured and forloop.counter0|divisibleby:3 %}g-lg{% else %}{% cycle '' 'g-tall' '' 'g-wide' '' '' %}{% endif %}">
+        <article class="group relative h-full">
+          <button type="button" class="media-frame block h-full w-full" data-lightbox
+                  data-src="{{ image.url }}" data-title="{{ image.title }} · {{ image.project.title }}"
+                  data-meta="{{ image.get_room_type_display }} · {{ image.project.get_style_display }}{% if image.mood %} · {{ image.mood }}{% endif %}"
+                  data-project="{{ image.project.get_absolute_url }}" data-studio="{{ image.studio_url }}" aria-label="Open {{ image.title }} full screen">
+            <img src="{{ image.url }}" alt="{{ image.alt }}" loading="lazy" width="1600" height="1000" />
+          </button>
+          <div class="gallery-overlay">
+            <p class="eyebrow mb-1 text-white/80">{{ image.get_room_type_display }} · {{ image.project.get_style_display }}</p>
+            <h2 class="font-display text-xl text-white">{{ image.title }}</h2>
+            <p class="mt-1 text-sm text-white/80">{{ image.project.title }}{% if image.materials_note %} · {{ image.materials_note }}{% endif %}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <a href="{{ image.studio_url }}" class="btn-sm btn bg-white text-ink hover:bg-white/90">Design similar</a>
+              <a href="{{ image.project.get_absolute_url }}" class="btn-sm btn text-white hover:bg-white/15">Project</a>
+              {% with is_saved=image.pk|in_set:saved_ids %}{% include "inspiration/_save_button.html" %}{% endwith %}
+            </div>
+          </div>
+        </article>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="py-24 text-center">
+    <p class="display-md">Nothing matches yet.</p>
+    <p class="mt-2 text-muted-foreground">Try another room or style, or <a href="/gallery" class="link-arrow">clear the filters</a></p>
+  </div>
+{% endif %}

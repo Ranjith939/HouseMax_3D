@@ -62,3 +62,33 @@ def product_detail(request, product_id):
         "product": product,
         "related": related,
     })
+
+
+def materials(request):
+    """Materials library + furniture collections.
+
+    Finishes come from MaterialFinish; products are real catalogue data.
+    """
+    from inspiration.models import Project
+
+    from .models import MaterialFinish
+
+    category = request.GET.get("category", "")
+    finishes = MaterialFinish.objects.prefetch_related("projects")
+    if category in MaterialFinish.Category.values:
+        finishes = finishes.filter(category=category)
+    project = Project.objects.filter(slug=request.GET.get("project", "")).first()
+    highlight = set(project.finishes.values_list("pk", flat=True)) if project else set()
+    order = ["wood", "stone", "flooring", "wall", "fabric", "metal"]
+    groups = {}
+    for f in sorted(finishes, key=lambda f: (order.index(f.category), f.sort_order)):
+        groups.setdefault(f.get_category_display(), []).append(f)
+    collections = []
+    for cat in Category.objects.all():
+        items = list(Product.objects.active().filter(category=cat).order_by("-popularity")[:4])
+        if items:
+            collections.append((cat, items, cat.products.filter(is_active=True).count()))
+    return render(request, "catalog/materials.html", {
+        "groups": groups, "categories": MaterialFinish.Category.choices, "category": category,
+        "project": project, "highlight": highlight, "collections": collections,
+    })
