@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Search | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page pb-12 pt-4">
+  <h1 class="mb-2 text-4xl font-bold">Smart Search</h1>
+  <p class="mb-6 text-muted-foreground">Search the whole catalogue. The more you search, the better your recommendations get.</p>
+  <form action="/search" method="get" class="mb-8 flex flex-wrap gap-4" hx-get="/search" hx-target="#results" hx-push-url="true"
+        hx-trigger="submit, change, input changed delay:300ms from:#search-q" hx-indicator="#search-loading">
+    <div class="relative min-w-64 flex-1">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{% icon "search" 18 %}</span>
+      <input id="search-q" type="search" name="q" value="{{ q }}" class="input h-12 pl-10 text-base" placeholder="Try “modern sofa” or “brass lamp”" autocomplete="off" autofocus />
+      <span id="search-loading" class="htmx-indicator absolute right-3 top-1/2 -translate-y-1/2"><span class="spinner"></span></span>
+    </div>
+    <select name="category" class="input h-12 w-56" aria-label="Category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.name }}" {% if category == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </form>
+
+  <div class="grid gap-8 lg:grid-cols-4">
+    <div id="results" class="lg:col-span-3">{% include "search/_results.html" %}</div>
+    <aside class="space-y-6">
+      {% if user.is_authenticated %}
+        <div class="card p-4" id="search-history">{% include "search/_history.html" %}</div>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% include "catalog/_recommendations.html" with products=recommended %}
+</div>
+{% endblock %}

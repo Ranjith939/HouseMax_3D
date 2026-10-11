@@ -1,0 +1,9 @@
+<div class="mb-3 flex items-center justify-between">
+  <h2 class="flex items-center gap-2 font-semibold">{% icon "clock" 16 %} Recent searches</h2>
+  {% if history %}<button class="btn-ghost btn-sm" hx-post="/search/history/clear" hx-target="#search-history">Clear</button>{% endif %}
+</div>
+{% if history %}
+  <ul class="flex flex-wrap gap-2">{% for s in history %}<li><a href="/search?q={{ s.query|urlencode }}" class="badge border border-border hover:border-primary">{{ s.query }}</a></li>{% endfor %}</ul>
+{% else %}
+  <p class="text-sm text-muted-foreground">No searches yet.</p>
+{% endif %}

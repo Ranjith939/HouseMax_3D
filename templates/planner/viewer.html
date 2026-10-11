@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}3D Plan Viewer | HOUSEMAX{% endblock %}
+{% block main_class %}pt-16{% endblock %}
+{% block footer %}{% endblock %}
+{% block assistant %}{% endblock %}
+{% block content %}
+<iframe src="/bp3d/view_plan.html{% if plan_url %}?plan={{ plan_url|urlencode }}{% endif %}" title="3D Plan Viewer" allow="fullscreen" class="block w-full border-0" style="height:calc(100vh - 64px)"></iframe>
+{% endblock %}

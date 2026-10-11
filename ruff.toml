@@ -1,0 +1,6 @@
+target-version = "py313"
+line-length = 120
+extend-exclude = ["node_modules", "public", "src", "supabase", "unzipped_bp3d", "*/migrations/*", "catalog/seed_data.py"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]

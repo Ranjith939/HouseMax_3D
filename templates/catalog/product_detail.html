@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | HOUSEMAX{% endblock %}
+{% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
+{% block og_title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="container-page pb-12 pt-4">
+  <a href="/shop" class="btn-ghost mb-6 -ml-4">{% icon "arrow-left" 16 %} Back to Shop</a>
+  <div class="grid gap-10 md:grid-cols-2">
+    <div class="relative">
+      <img src="{{ product.image }}" alt="{{ product.name }}" class="w-full rounded-2xl object-cover shadow-lg" />
+      <div class="absolute right-3 top-3">{% with is_favorite=product.pk|in_set:favorite_ids %}{% include "catalog/_favorite_button.html" %}{% endwith %}</div>
+    </div>
+    <div class="space-y-5">
+      <div class="flex flex-wrap gap-2">
+        {% if product.category %}<a href="/shop?category={{ product.category.pk }}" class="badge-muted">{{ product.category.name }}</a>{% endif %}
+        {% if product.subcategory %}<span class="badge-muted">{{ product.subcategory.name }}</span>{% endif %}
+        {% if product.trending %}<span class="badge bg-destructive text-destructive-foreground">Trending</span>{% endif %}
+      </div>
+      <h1 class="text-4xl font-bold">{{ product.name }}</h1>
+      <div class="flex items-center gap-1 text-muted-foreground">
+        {% for i in "12345" %}{% if forloop.counter <= product.rating|stars %}{% icon "star" 18 "fill-yellow-400 text-yellow-400" %}{% else %}{% icon "star" 18 %}{% endif %}{% endfor %}
+        <span class="ml-2">{{ product.rating|floatformat:1 }}</span>
+      </div>
+      <p class="text-3xl font-bold">{{ product.price|inr }}</p>
+      <p class="text-lg text-muted-foreground">{{ product.description }}</p>
+      {% if product.tags %}<div class="flex flex-wrap gap-2">{% for tag in product.tags %}<a href="/shop?search={{ tag|urlencode }}" class="badge border border-border">#{{ tag }}</a>{% endfor %}</div>{% endif %}
+      <p class="text-sm {% if product.in_stock %}text-green-600{% else %}text-destructive{% endif %}">{% if product.in_stock %}{{ product.stock_quantity }} in stock{% else %}Out of stock{% endif %}</p>
+      {% if product.in_stock %}
+        <button class="btn-hero btn-lg" hx-post="/cart/add" hx-vals='{"product_id": "{{ product.pk }}"}' hx-target="#cart-drawer-body">{% icon "shopping-cart" 18 %} Add to Cart</button>
+      {% endif %}
+    </div>
+  </div>
+  {% if related %}
+    <h2 class="mb-6 mt-16 text-2xl font-bold">More in {{ product.category.name }}</h2>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">{% for product in related %}{% include "catalog/_product_card.html" with view="grid" %}{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

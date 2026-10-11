@@ -1,0 +1,43 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"inlineScriptNonce":"{{ csp_nonce }}","responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"(400|422)","swap":true},{"code":"[45]..","swap":false,"error":true}]}' />
+    <meta name="description" content="{% block description %}HOUSEMAX - AI-powered interior design, a 3D room planner and premium furniture in one place.{% endblock %}" />
+    <meta property="og:title" content="{% block og_title %}HOUSEMAX | Premium Interior Design{% endblock %}" />
+    <meta property="og:description" content="Expert interior design, premium products, and AI-powered planning—all in one place." />
+    <meta property="og:image" content="{{ SITE_URL }}{% static 'img/hero-interior.jpg' %}" />
+    <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}" />
+    <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}" />
+    <title>{% block title %}HOUSEMAX | Premium Interior Design{% endblock %}</title>
+    <script nonce="{{ csp_nonce }}">
+      try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+    {% block page_css %}{% endblock %}
+    <script src="{% static 'js/htmx.min.js' %}" defer></script>
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% if GA_MEASUREMENT_ID %}
+      <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA_MEASUREMENT_ID }}"></script>
+      <script nonce="{{ csp_nonce }}">
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', '{{ GA_MEASUREMENT_ID }}', { page_path: location.pathname });
+      </script>
+    {% endif %}
+    {% block head_js %}{% endblock %}
+  </head>
+  <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="min-h-screen flex flex-col {% block body_class %}{% endblock %}">
+    {% include "partials/_navbar.html" %}
+    <main class="flex-1 {% block main_class %}pt-20{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+    {% block footer %}{% include "partials/_footer.html" %}{% endblock %}
+    {% include "partials/_cart_drawer.html" %}
+    {% block assistant %}{% include "partials/_ai_chat.html" %}{% endblock %}
+    {% include "partials/_toasts.html" %}
+  </body>
+</html>

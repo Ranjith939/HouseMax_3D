@@ -1,0 +1,45 @@
+{% extends "staff/base.html" %}
+{% block staff_content %}
+<div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {% include "staff/_stat.html" with label="Total Revenue" value=stats.revenue|inr icon="trending-up" %}
+  {% include "staff/_stat.html" with label="Revenue (30 days)" value=stats.monthly_revenue|inr icon="bar-chart" %}
+  {% include "staff/_stat.html" with label="Total Orders" value=stats.orders icon="package" %}
+  {% include "staff/_stat.html" with label="Avg Order Value" value=stats.avg_order|inr icon="credit-card" %}
+  {% include "staff/_stat.html" with label="Active Products" value=stats.products icon="shopping-bag" %}
+  {% include "staff/_stat.html" with label="Total Users" value=stats.users icon="users" %}
+  {% include "staff/_stat.html" with label="Conversion Rate" value=stats.conversion|stringformat:"s"|add:"%" icon="trending-up" %}
+  {% include "staff/_stat.html" with label="Search Queries" value=stats.searches icon="search" %}
+</div>
+<div class="mb-8 flex flex-wrap gap-3">
+  {% if stats.pending_consultations %}<a href="/admin/consultations?status=pending" class="badge-pending">{{ stats.pending_consultations }} consultation{{ stats.pending_consultations|pluralize }} waiting</a>{% endif %}
+  {% if stats.low_stock %}<a href="/admin/products" class="badge-cancelled">{{ stats.low_stock }} product{{ stats.low_stock|pluralize }} low on stock</a>{% endif %}
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="card p-6">
+    <h2 class="mb-4 text-lg font-semibold">Top Performing Products</h2>
+    <table class="table"><thead><tr><th>Product</th><th class="text-right">Units</th><th class="text-right">Revenue</th></tr></thead>
+      <tbody>{% for p in top_products %}<tr><td>{{ p.product_name }}</td><td class="text-right">{{ p.units }}</td><td class="text-right">{{ p.revenue|inr }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted-foreground">No paid orders yet.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="card p-6">
+    <h2 class="mb-4 text-lg font-semibold">Category Performance</h2>
+    <ul class="space-y-2">
+      {% for c in categories %}
+        <li><div class="mb-1 flex justify-between text-sm"><span>{{ c.name }}</span><span class="text-muted-foreground">{{ c.products_count }} product{{ c.products_count|pluralize }}</span></div>
+          <div class="h-2 rounded-full bg-muted"><div class="h-2 rounded-full bg-primary" style="width: {% widthratio c.products_count stats.products 100 %}%"></div></div></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card p-6">
+    <h2 class="mb-4 text-lg font-semibold">Recent Orders</h2>
+    <table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="text-right">Total</th></tr></thead>
+      <tbody>{% for o in recent_orders %}<tr><td>{{ o.order_number }}</td><td>{{ o.user.email }}</td><td><span class="badge-{{ o.status }}">{{ o.get_status_display }}</span></td><td class="text-right">{{ o.total_amount|inr }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted-foreground">No orders yet.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="card p-6">
+    <h2 class="mb-4 text-lg font-semibold">Search Trends</h2>
+    <ul class="space-y-2">{% for s in top_searches %}<li class="flex justify-between text-sm"><span>{{ s.query }}</span><span class="badge-muted">{{ s.n }}</span></li>{% empty %}<li class="text-sm text-muted-foreground">No searches recorded yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

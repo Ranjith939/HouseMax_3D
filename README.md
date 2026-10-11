@@ -18,6 +18,53 @@ The platform is designed as a **frontend-first, serverless web application** wit
 
 ---
 
+## 🐍 Django version (server-rendered)
+
+The app has been ported to **Django 5.2 + HTMX + Tailwind CSS v4 + PostgreSQL**, following
+[`docs/DJANGO_MIGRATION_PLAN.md`](docs/DJANGO_MIGRATION_PLAN.md). It lives alongside the React app
+(`src/`) so both can run while the switch-over happens.
+
+| App | What it does |
+|---|---|
+| `accounts` | Email login/registration, password reset, profile, addresses, design preferences, sign out everywhere |
+| `catalog` | Categories, products, shop with filters/sort/pagination, product pages, `seed_products` command |
+| `cart` | Database cart with an HTMX slide-over drawer |
+| `orders` | Checkout, Stripe PaymentIntents + webhook (or demo mode), order history, cancellation/refund |
+| `search` | Postgres full-text search, search history, favourites, the recommendation engine |
+| `consultations` | Free design consultation form (with honeypot) |
+| `planner` | Blueprint3D planner/viewer pages and saved plans |
+| `marketing` | Home page, sitemap, AI assistant API (OpenAI, server-side) |
+| `staff` | `/admin` dashboard: stats, products, orders, users, consultations (Django admin is at `/django-admin/`) |
+
+### Run it locally
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cat .env.example >> .env       # Django reads .env too; Vite only uses the VITE_* keys
+createdb housemax              # or: docker compose up db
+python manage.py migrate
+python manage.py createcachetable
+python manage.py seed_products         # loads the Supabase seed catalogue, prices converted to INR
+python manage.py createsuperuser
+python manage.py tailwind runserver    # builds CSS with the Tailwind standalone CLI and starts the server
+```
+
+Or run everything with Docker: `docker compose up`.
+
+Notes:
+
+- **Payments.** With no `STRIPE_SECRET_KEY`, checkout runs in demo mode and marks orders paid immediately
+  (like the old React flow). With keys set, the browser confirms a PaymentIntent via Stripe's Payment Element
+  and `/payment/webhook` marks the order paid. Point a Stripe webhook at it and set `STRIPE_WEBHOOK_SECRET`.
+- **AI assistant.** Set `OPENAI_API_KEY` to get real answers; without it the assistant still recommends
+  products and links to the planner.
+- **Static assets.** Vite's `public/` folder (planner, product photos, plans, favicon, robots.txt) is served
+  from the site root by WhiteNoise, so the planner and image URLs are unchanged.
+- **Tests.** `python manage.py test` (needs PostgreSQL), lint with `ruff check .`.
+
+---
+
 ## ✨ Key Features
 
 - 🧱 Interactive **2D / 3D Room Planner**

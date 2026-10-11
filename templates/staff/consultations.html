@@ -1,0 +1,27 @@
+{% extends "staff/base.html" %}
+{% block staff_title %}Consultations{% endblock %}
+{% block staff_content %}
+<div class="card p-6">
+  <form method="get" class="mb-4"><select name="status" class="input w-48" data-autosubmit aria-label="Status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></form>
+  <ul class="space-y-4">
+    {% for c in page.object_list %}
+      <li class="rounded-lg border border-border p-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h3 class="font-semibold">{{ c.name }} <span class="font-normal text-muted-foreground">· {{ c.email }}{% if c.phone %} · {{ c.phone }}{% endif %}</span></h3>
+            <p class="text-sm text-muted-foreground">{{ c.get_room_type_display }}{% if c.style %} · {{ c.get_style_display }}{% endif %}{% if c.budget %} · {{ c.get_budget_display }}{% endif %}{% if c.timeline %} · {{ c.get_timeline_display }}{% endif %} · {{ c.created_at|date:"j M Y, H:i" }}</p>
+          </div>
+          <form method="post" action="/admin/consultations/{{ c.pk }}/status">{% csrf_token %}
+            <select name="status" class="input h-8 w-36 py-0 text-xs" data-autosubmit aria-label="Status">{% for value, label in statuses %}<option value="{{ value }}" {% if c.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          </form>
+        </div>
+        <p class="mt-3 whitespace-pre-line text-sm">{{ c.message }}</p>
+      </li>
+    {% empty %}<li class="text-muted-foreground">No consultations yet.</li>{% endfor %}
+  </ul>
+  {% include "partials/_pager.html" %}
+</div>
+{% endblock %}

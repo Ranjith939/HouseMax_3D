@@ -1,0 +1,21 @@
+{% extends "staff/base.html" %}
+{% block staff_title %}Orders{% endblock %}
+{% block staff_content %}
+<div class="card p-6">
+  <form method="get" class="mb-4 flex flex-wrap gap-3">
+    <input type="search" name="q" value="{{ q }}" placeholder="Order number or email…" class="input w-64" />
+    <select name="status" class="input w-48" data-autosubmit aria-label="Status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn-outline">Filter</button>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th class="text-right">Total</th><th>Payment</th><th>Status</th><th>Placed</th></tr></thead>
+      <tbody>{% for order in page.object_list %}{% include "staff/_order_row.html" %}{% empty %}<tr><td colspan="7" class="text-muted-foreground">No orders found.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% include "partials/_pager.html" %}
+</div>
+{% endblock %}

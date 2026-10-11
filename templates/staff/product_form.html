@@ -1,0 +1,27 @@
+{% extends "staff/base.html" %}
+{% block staff_title %}{% if product %}Edit {{ product.name }}{% else %}New product{% endif %}{% endblock %}
+{% block staff_content %}
+<div class="card max-w-3xl p-6">
+  <h2 class="mb-6 text-xl font-semibold">{% if product %}Edit {{ product.name }}{% else %}Add a product{% endif %}</h2>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% include "partials/_field.html" with field=form.name %}
+    {% include "partials/_field.html" with field=form.description %}
+    <div class="grid gap-4 md:grid-cols-3">
+      {% include "partials/_field.html" with field=form.price %}
+      {% include "partials/_field.html" with field=form.stock_quantity %}
+      {% include "partials/_field.html" with field=form.rating %}
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      {% include "partials/_field.html" with field=form.category %}
+      {% include "partials/_field.html" with field=form.subcategory %}
+    </div>
+    {% include "partials/_field.html" with field=form.image_url %}
+    {% include "partials/_field.html" with field=form.tags %}
+    {% include "partials/_field.html" with field=form.popularity %}
+    <div class="flex gap-6">{% include "partials/_field.html" with field=form.trending %}{% include "partials/_field.html" with field=form.is_active %}</div>
+    <div class="flex gap-3"><button class="btn-primary">Save product</button><a href="/admin/products" class="btn-outline">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

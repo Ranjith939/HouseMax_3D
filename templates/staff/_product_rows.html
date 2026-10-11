@@ -1,0 +1,7 @@
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Product</th><th>Category</th><th class="text-right">Price</th><th class="text-right">Stock</th><th class="text-right">Rating</th><th>Trending</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for product in page.object_list %}{% include "staff/_product_row.html" %}{% empty %}<tr><td colspan="8" class="text-muted-foreground">No products found.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "partials/_pager.html" %}

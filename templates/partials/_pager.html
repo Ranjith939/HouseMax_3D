@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+  <nav class="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+    {% if page.has_previous %}<a class="btn-outline btn-sm" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page.previous_page_number }}" {% if hx_target %}hx-get="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page.previous_page_number }}" hx-target="{{ hx_target }}" hx-push-url="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page.previous_page_number }}"{% endif %}>Previous</a>{% endif %}
+    <span class="text-sm text-muted-foreground">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn-outline btn-sm" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page.next_page_number }}" {% if hx_target %}hx-get="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page.next_page_number }}" hx-target="{{ hx_target }}" hx-push-url="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page.next_page_number }}"{% endif %}>Next</a>{% endif %}
+  </nav>
+{% endif %}

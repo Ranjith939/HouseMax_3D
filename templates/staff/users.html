@@ -1,0 +1,35 @@
+{% extends "staff/base.html" %}
+{% block staff_title %}Users{% endblock %}
+{% block staff_content %}
+<div class="card p-6">
+  <form method="get" class="mb-4 flex flex-wrap gap-3">
+    <input type="search" name="q" value="{{ q }}" placeholder="Name or email…" class="input w-64" />
+    <select name="role" class="input w-40" data-autosubmit aria-label="Role">
+      <option value="">All roles</option>
+      {% for value, label in roles %}<option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn-outline">Search</button>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th class="text-right">Orders</th><th>Joined</th><th>Role</th></tr></thead>
+      <tbody>
+        {% for u in page.object_list %}
+          <tr>
+            <td class="font-medium">{{ u.get_full_name|default:"—" }}</td><td>{{ u.email }}</td><td>{{ u.phone|default:"—" }}</td>
+            <td class="text-right">{{ u.order_count }}</td><td class="whitespace-nowrap">{{ u.created_at|date:"j M Y" }}</td>
+            <td>
+              {% if user.role == "admin" and u.pk != user.pk %}
+                <form method="post" action="/admin/users/{{ u.pk }}/role">{% csrf_token %}
+                  <select name="role" class="input h-8 w-32 py-0 text-xs" data-autosubmit aria-label="Role">{% for value, label in roles %}<option value="{{ value }}" {% if u.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </form>
+              {% else %}<span class="badge-muted">{{ u.get_role_display }}</span>{% endif %}
+            </td>
+          </tr>
+        {% empty %}<tr><td colspan="6" class="text-muted-foreground">No users found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pager.html" %}
+</div>
+{% endblock %}

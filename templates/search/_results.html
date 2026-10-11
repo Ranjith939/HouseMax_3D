@@ -1,0 +1,12 @@
+{% if q %}
+  <p class="mb-4 text-sm text-muted-foreground">{{ results|length }} result{{ results|length|pluralize }} for “{{ q }}”</p>
+  {% if results %}
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      {% for product in results %}{% include "catalog/_product_card.html" with view="grid" %}{% endfor %}
+    </div>
+  {% else %}
+    <p class="py-12 text-center text-muted-foreground">No products match. Try a broader term.</p>
+  {% endif %}
+{% else %}
+  <p class="py-12 text-center text-muted-foreground">Start typing to search products.</p>
+{% endif %}

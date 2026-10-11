@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl pb-12 pt-4 text-center">
+  <div class="card p-12">
+    {% if order.payment_status == "paid" %}
+      <div class="mb-6 flex justify-center text-green-500">{% icon "check-circle" 64 %}</div>
+      <h1 class="mb-4 text-3xl font-bold text-green-600">Payment Successful!</h1>
+      <p class="mb-2 text-muted-foreground">Thank you for your purchase. Your order has been confirmed and will be processed shortly.</p>
+    {% elif order.payment_status == "failed" %}
+      <div class="mb-6 flex justify-center text-destructive">{% icon "x" 64 %}</div>
+      <h1 class="mb-4 text-3xl font-bold">Payment failed</h1>
+      <p class="mb-2 text-muted-foreground">Your card was not charged. Your cart is still saved, so you can try again.</p>
+    {% else %}
+      <div class="mb-6 flex justify-center text-primary">{% icon "clock" 64 %}</div>
+      <h1 class="mb-4 text-3xl font-bold">Payment processing</h1>
+      <p class="mb-2 text-muted-foreground">We're waiting for confirmation from the bank. This page will show the result once it arrives.</p>
+    {% endif %}
+    <p class="mb-6 font-medium">Order {{ order.order_number }} · {{ order.total_amount|inr }}</p>
+    <div class="flex flex-col justify-center gap-4 sm:flex-row">
+      <a href="/orders/{{ order.pk }}" class="btn-primary">View Order</a>
+      {% if order.payment_status == "failed" %}<a href="/payment" class="btn-outline">Try again</a>{% else %}<a href="/shop" class="btn-outline">Continue Shopping</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

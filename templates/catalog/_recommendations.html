@@ -1,0 +1,14 @@
+{% if products %}
+<section class="px-4 py-20">
+  <div class="container-page">
+    <div class="reveal mb-12 text-center">
+      <h2 class="mb-4 flex items-center justify-center gap-2 text-4xl font-bold">{% icon "sparkles" 32 "text-primary" %} {% if user.is_authenticated and user.searches.exists %}Recommended For You{% else %}Trending Now{% endif %}</h2>
+      <p class="text-xl text-muted-foreground">{% if user.is_authenticated and user.searches.exists %}Picked from your recent searches{% else %}Our most popular pieces this season{% endif %}</p>
+    </div>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {% for product in products %}{% include "catalog/_product_card.html" with view="grid" %}{% endfor %}
+    </div>
+    <div class="mt-10 text-center"><a href="/shop" class="btn-outline btn-lg">View all products {% icon "arrow-right" 18 %}</a></div>
+  </div>
+</section>
+{% endif %}

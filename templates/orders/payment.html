@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Checkout | HOUSEMAX{% endblock %}
+{% block assistant %}{% endblock %}
+{% block head_js %}
+  {% if stripe_enabled %}<script src="https://js.stripe.com/v3/"></script>{% endif %}
+  <script src="{% static 'js/checkout.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="container-page max-w-5xl pb-12 pt-4">
+  <div class="mb-8 flex items-center gap-4">
+    <a href="/shop" class="btn-ghost">{% icon "arrow-left" 16 %} Back to Shop</a>
+    <h1 class="text-4xl font-bold">Checkout</h1>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <div class="space-y-6">
+      <form id="checkout-form" class="card space-y-4 p-6" method="post" action="/payment/create-intent"
+            data-stripe-key="{{ stripe_publishable_key }}" data-stripe="{{ stripe_enabled|yesno:'1,0' }}">
+        {% csrf_token %}
+        <h2 class="flex items-center gap-2 text-xl font-semibold">{% icon "map-pin" 20 %} Shipping</h2>
+        <p data-error="__all__" class="hidden rounded-md bg-destructive/10 p-3 text-sm text-destructive"></p>
+        {% if form.fields.saved_address.queryset.exists %}
+          {% include "partials/_field.html" with field=form.saved_address %}
+        {% endif %}
+        <div class="space-y-4" data-new-address>
+          {% include "partials/_field.html" with field=form.name %}
+          {% include "partials/_field.html" with field=form.address %}
+          <div class="grid grid-cols-2 gap-4">
+            {% include "partials/_field.html" with field=form.city %}
+            {% include "partials/_field.html" with field=form.state %}
+            {% include "partials/_field.html" with field=form.zip_code %}
+            {% include "partials/_field.html" with field=form.country %}
+          </div>
+          {% include "partials/_field.html" with field=form.save_address %}
+        </div>
+        {% include "partials/_field.html" with field=form.phone %}
+        {% include "partials/_field.html" with field=form.notes %}
+
+        <div data-payment-step class="hidden space-y-3 border-t border-border pt-4">
+          <h2 class="flex items-center gap-2 text-xl font-semibold">{% icon "credit-card" 20 %} Payment</h2>
+          <div id="payment-element"></div>
+          <p data-payment-error class="hidden text-sm text-destructive"></p>
+        </div>
+        {% if not stripe_enabled %}
+          <p class="rounded-md bg-muted p-3 text-sm text-muted-foreground">Demo checkout: no card is charged. Configure Stripe keys to take real payments.</p>
+        {% endif %}
+        <button class="btn-primary btn-lg w-full" data-submit>
+          <span data-label>{% if stripe_enabled %}Continue to payment{% else %}Complete Payment{% endif %}</span>
+          <span class="spinner hidden h-4 w-4" data-spinner></span>
+        </button>
+      </form>
+    </div>
+
+    <div class="card h-fit p-6">
+      <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold">{% icon "shopping-bag" 20 %} Order Summary</h2>
+      <ul class="space-y-4">
+        {% for item in items %}
+          <li class="flex items-center gap-4">
+            <img src="{{ item.product.image }}" alt="{{ item.product.name }}" class="h-16 w-16 rounded-lg object-cover" />
+            <div class="flex-1">
+              <h3 class="font-medium">{{ item.product.name }}</h3>
+              <p class="text-sm text-muted-foreground">{{ item.product.category.name|default:"" }}</p>
+              <span class="badge-muted mt-1">Qty: {{ item.quantity }}</span>
+            </div>
+            <p class="font-semibold">{{ item.line_total|inr }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="mt-4 space-y-2 border-t border-border pt-4">
+        <div class="flex justify-between"><span>Subtotal ({{ totals.count }} item{{ totals.count|pluralize }})</span><span>{{ totals.subtotal|inr }}</span></div>
+        <div class="flex justify-between"><span>Shipping</span><span>Free</span></div>
+        <div class="flex justify-between"><span>Tax (GST)</span><span>{{ totals.tax|inr }}</span></div>
+        <div class="flex justify-between border-t border-border pt-2 text-lg font-bold"><span>Total</span><span>{{ totals.total|inr }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

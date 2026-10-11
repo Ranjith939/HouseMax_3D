@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Free Design Consultation | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-page max-w-2xl py-8">
+  <div class="card p-6">
+    <h1 class="mb-1 flex items-center gap-2 text-2xl font-bold">{% icon "palette" 24 %} Free Interior Design Consultation</h1>
+    <p class="mb-6 text-muted-foreground">Tell us about your project and a designer will get back to you within 24 hours.</p>
+    {% include "consultations/_form.html" %}
+  </div>
+</div>
+{% endblock %}

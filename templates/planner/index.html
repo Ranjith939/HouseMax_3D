@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}3D Planner | HOUSEMAX{% endblock %}
+{% block description %}Design your room in 2D and 3D with the HOUSEMAX planner: walls, textures, furniture and decor.{% endblock %}
+{% block main_class %}pt-16{% endblock %}
+{% block footer %}{% endblock %}
+{% block assistant %}{% endblock %}
+{% block content %}
+<iframe src="/bp3d/new_plan.html" title="3D House Planner" allow="fullscreen" class="block w-full border-0" style="height:calc(100vh - 64px)"></iframe>
+
+<section class="container-page py-8">
+  <div class="card p-6">
+    <div class="flex flex-wrap items-start justify-between gap-6">
+      <div>
+        <h2 class="flex items-center gap-2 text-xl font-semibold">{% icon "layers" 20 %} My saved plans</h2>
+        <p class="text-sm text-muted-foreground">Export your design with the planner's save button, then upload the .json here to keep it in your account.</p>
+      </div>
+      {% if user.is_authenticated %}
+        <form method="post" action="/planner/save" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2">
+          {% csrf_token %}
+          <div><label class="label" for="plan-name">Name</label><input id="plan-name" name="name" class="input" maxlength="120" placeholder="Living room v2" /></div>
+          <div><label class="label" for="plan-file">Plan file</label><input id="plan-file" type="file" name="plan" accept=".json,.bp3d,application/json" class="input" required /></div>
+          <button class="btn-primary">{% icon "upload" 16 %} Save plan</button>
+        </form>
+      {% else %}
+        <a href="/auth/login?next=/planner" class="btn-outline">Sign in to save plans</a>
+      {% endif %}
+    </div>
+    {% if plans %}
+      <ul class="mt-6 divide-y divide-border">
+        {% for plan in plans %}
+          <li class="flex items-center justify-between gap-4 py-3">
+            <div><p class="font-medium">{{ plan.name }}</p><p class="text-xs text-muted-foreground">Updated {{ plan.updated_at|date:"j M Y, H:i" }}</p></div>
+            <div class="flex gap-2">
+              <a href="/planner/view?plan={{ plan.pk }}" class="btn-outline btn-sm">{% icon "eye" 14 %} View in 3D</a>
+              <a href="/planner/plans/{{ plan.pk }}.json" download="{{ plan.name|slugify }}.json" class="btn-ghost btn-sm">Download</a>
+              <form method="post" action="/planner/plans/{{ plan.pk }}/delete" data-confirm="Delete this plan?">{% csrf_token %}<button class="btn-ghost btn-sm text-destructive">{% icon "trash" 14 %}</button></form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
