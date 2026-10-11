@@ -1,0 +1,6 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>Render</title>
+{% include "partials/_three_importmap.html" %}
+<style nonce="{{ csp_nonce }}">html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="module" src="{% static 'js/three/render.js' %}"></script>
+</head><body><canvas></canvas></body></html>

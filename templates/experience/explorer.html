@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}3D Interior Explorer | HOUSEMAX{% endblock %}
+{% block description %}Walk through a HOUSEMAX living room in 3D. Orbit, select furniture and try real material finishes.{% endblock %}
+{% block main_class %}pt-16{% endblock %}
+{% block assistant %}{% endblock %}
+{% block head_js %}{% include "partials/_three_importmap.html" %}<script type="module" src="{% static 'js/three/explorer.js' %}"></script>{% endblock %}
+{% block content %}
+<section data-explorer class="relative grid lg:grid-cols-[20rem_1fr]" aria-label="3D interior explorer">
+  <aside class="order-2 space-y-6 border-r border-border bg-card p-5 lg:order-1 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto">
+    <div>
+      <p class="eyebrow">3D Experience</p>
+      <h1 class="font-display text-3xl">Interior Explorer</h1>
+      <p class="mt-2 text-sm text-muted-foreground">Drag to orbit, scroll or pinch to zoom, and click a piece to see its details and change its finish.</p>
+    </div>
+
+    <div>
+      <h2 class="label">Views</h2>
+      <div class="flex flex-wrap gap-2">
+        {% for key, label in presets %}<button type="button" class="chip" data-preset="{{ key }}" aria-pressed="{% if key == 'LIVING' %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <h2 class="label">Objects</h2>
+      <ul class="grid grid-cols-2 gap-2">
+        {% for key, label in objects %}<li><button type="button" class="chip w-full justify-start" data-select="{{ key }}" aria-pressed="false">{{ label }}</button></li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="space-y-4">
+      <h2 class="label">Whole-room finishes</h2>
+      {% for group, finishes in finish_groups.items %}
+        <fieldset>
+          <legend class="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">{{ group }}</legend>
+          <div class="flex flex-wrap gap-2">
+            {% for f in finishes %}<button type="button" class="swatch-btn" data-finish="{{ f.scene_category }}" data-key="{{ f.scene_key }}" aria-pressed="false"><span class="swatch-dot" style="background:{{ f.base_color }}"></span>{{ f.name }}</button>{% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+      <fieldset>
+        <legend class="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Lighting</legend>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="swatch-btn" data-finish="light" data-key="warm"><span class="swatch-dot" style="background:#ffd2a1"></span>Warm</button>
+          <button type="button" class="swatch-btn" data-finish="light" data-key="neutral"><span class="swatch-dot" style="background:#ffe8cf"></span>Neutral</button>
+          <button type="button" class="swatch-btn" data-finish="light" data-key="cool"><span class="swatch-dot" style="background:#e3ecff"></span>Cool</button>
+        </div>
+      </fieldset>
+      <a href="/materials" class="link-arrow text-sm">Browse the materials library</a>
+    </div>
+    <div class="border-t border-border pt-4 text-sm">
+      <a href="{% static 'models/housemax-living-room.glb' %}" download class="link-arrow">Download the 3D model (GLB)</a>
+      <p class="help">Original HOUSEMAX scene with named groups (ARCHITECTURE, FURNITURE, LIGHTING…), for Blender or other 3D tools.</p>
+    </div>
+  </aside>
+
+  <div class="relative order-1 h-[62vh] overflow-hidden bg-muted lg:order-2 lg:h-[calc(100vh-4rem)]">
+    <canvas class="block h-full w-full touch-none outline-none" tabindex="0" aria-label="3D view of a living room. Use the buttons to change views and select objects."></canvas>
+
+    <div class="absolute right-4 top-4 flex flex-col gap-2">
+      <button type="button" class="btn-icon btn-outline bg-background/90" data-zoom="in" aria-label="Zoom in">{% icon "plus" 18 %}</button>
+      <button type="button" class="btn-icon btn-outline bg-background/90" data-zoom="out" aria-label="Zoom out">{% icon "minus" 18 %}</button>
+      <button type="button" class="btn-outline btn-sm bg-background/90" data-reset>Reset view</button>
+    </div>
+
+    <div data-info-panel hidden class="absolute bottom-4 left-4 right-4 max-w-sm rounded-lg border border-border bg-card/95 p-5 shadow-xl backdrop-blur sm:left-auto" role="region" aria-live="polite" aria-label="Selected object">
+      <div class="mb-2 flex items-start justify-between gap-4">
+        <h2 class="font-display text-xl" data-title></h2>
+        <button type="button" class="btn-icon btn-ghost -mr-2 -mt-2" data-close aria-label="Close details">{% icon "x" 16 %}</button>
+      </div>
+      <p class="mb-4 text-sm text-muted-foreground" data-text></p>
+      <div class="space-y-3" data-finishes></div>
+      <p class="help mt-3">Finish changes here apply to the selected piece only.</p>
+      <a class="link-arrow mt-3 text-sm" data-shop href="/shop">Shop similar pieces</a>
+    </div>
+
+    <div data-loading class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted text-muted-foreground">
+      <span class="spinner"></span><p class="text-sm">Building the room…</p>
+    </div>
+    <div data-fallback hidden class="absolute inset-0">
+      <img src="{% static 'img/renders/villa-living.webp' %}" alt="Rendered view of the HOUSEMAX living room: L-shaped linen sofa, marble coffee table and fluted oak feature wall" class="h-full w-full object-cover" />
+      <p class="absolute bottom-4 left-4 right-4 rounded-md bg-card/95 p-3 text-sm">Your browser doesn't support WebGL 2, so here's a rendered view instead. Try a recent Chrome, Edge, Safari or Firefox for the interactive version.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
