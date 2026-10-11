@@ -15,6 +15,7 @@ from search.services import recommend_for, search_products
 from search.views import product_json
 
 from . import content
+from .story import STORY_LABELS, STORY_SCENES
 
 log = logging.getLogger(__name__)
 
@@ -28,12 +29,18 @@ def home(request):
         "services": content.SERVICES,
         "recommended": recommend_for(request.user, limit=8),
         "consultation_form": ConsultationForm(),
+        "story_scenes": STORY_SCENES,
+        "story_labels": STORY_LABELS,
     })
 
 
 @require_GET
 def sitemap(request):
-    urls = ["/", "/shop", "/planner", "/search", "/auth/login"]
+    from inspiration.models import Project
+
+    urls = ["/", "/gallery", "/projects", "/studio", "/explore-3d", "/materials", "/shop", "/planner", "/about",
+            "/contact", "/search"]
+    urls += [p.get_absolute_url() for p in Project.objects.all()]
     urls += [f"/shop?category={c.pk}" for c in Category.objects.all()]
     urls += [f"/shop/{pk}" for pk in Product.objects.active().values_list("pk", flat=True)]
     xml = render_to_string("marketing/sitemap.xml", {"urls": urls, "SITE_URL": settings.SITE_URL})
@@ -94,3 +101,7 @@ def ai_chat(request):
     except Exception:  # noqa: BLE001 - any provider failure degrades to a friendly reply
         log.exception("AI chat request failed")
         return JsonResponse({"error": "AI service temporarily unavailable. Please try again later."}, status=503)
+
+
+def about(request):
+    return render(request, "marketing/pages/about.html", {"principles": content.PRINCIPLES, "process": content.PROCESS})

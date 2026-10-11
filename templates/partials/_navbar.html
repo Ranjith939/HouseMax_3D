@@ -1,67 +1,79 @@
-<nav class="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-  <div class="container-page py-4">
-    <div class="flex items-center justify-between">
-      <a href="/" class="brand text-2xl">HOUSEMAX</a>
+<a href="#main" class="skip-link">Skip to content</a>
+<header class="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
+  <nav class="container-wide flex h-16 items-center justify-between gap-4" aria-label="Main">
+    <a href="/" class="brand text-xl md:text-2xl" aria-label="HOUSEMAX home">HOUSEMAX</a>
 
-      <div class="hidden items-center gap-8 md:flex">
-        <a href="/" class="nav-link {% active '/' %}">Home</a>
-        <a href="/shop" class="nav-link {% active '/shop' %}">Shop</a>
-        <a href="/planner" class="nav-link {% active '/planner' %}">3D Planner</a>
-        <a href="/search" class="nav-link {% active '/search' %}">Search</a>
-        {% if user.is_authenticated and user.is_team %}<a href="/admin" class="nav-link {% active '/admin' %}">Admin</a>{% endif %}
+    <ul class="hidden items-center gap-1 lg:flex">
+      {% for group in nav_groups %}
+        <li class="relative" data-dropdown>
+          <button type="button" class="nav-link {% active_any group.prefixes %} inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
+            {{ group.label }} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-menu" data-dropdown-menu>
+            {% for item in group.items %}<a href="{{ item.href }}">{{ item.label }}<small>{{ item.hint }}</small></a>{% endfor %}
+          </div>
+        </li>
+      {% endfor %}
+      {% for link in nav_links %}<li><a href="{{ link.href }}" class="nav-link {% active link.href %} rounded-md px-3 py-2 text-sm">{{ link.label }}</a></li>{% endfor %}
+    </ul>
+
+    <div class="flex items-center gap-1 md:gap-2">
+      <a href="/studio" class="btn-primary btn-sm hidden md:inline-flex">Start your design</a>
+      <button type="button" class="btn-icon btn-ghost relative" data-cart-toggle
+              {% if user.is_authenticated %}hx-get="/cart" hx-target="#cart-drawer-body" hx-trigger="click"{% else %}data-href="/auth/login?next={{ request.path|urlencode }}"{% endif %}
+              aria-label="Open cart">
+        {% icon "shopping-cart" 18 %}
+        {% include "cart/_cart_count.html" %}
+      </button>
+      <button type="button" class="btn-icon btn-ghost" data-theme-toggle aria-label="Toggle dark mode">
+        <span class="dark:hidden">{% icon "moon" 18 %}</span>
+        <span class="hidden dark:inline">{% icon "sun" 18 %}</span>
+      </button>
+
+      <div class="relative hidden lg:block" {% if user.is_authenticated %}data-dropdown{% endif %}>
+        {% if user.is_authenticated %}
+          <button type="button" class="btn-ghost btn-sm" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">{% icon "user" 16 %} {{ user.display_name }}</button>
+          <div class="nav-menu left-auto right-0 translate-x-0" data-dropdown-menu>
+            <a href="/dashboard">Dashboard<small>Designs, plans and favourites</small></a>
+            <a href="/orders">Orders</a>
+            <a href="/profile">Account settings</a>
+            {% if user.is_team %}<a href="/admin">Admin dashboard</a>{% endif %}
+            <form method="post" action="/auth/logout">{% csrf_token %}<button class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted">Sign out</button></form>
+          </div>
+        {% else %}
+          <a href="/auth/login" class="btn-ghost btn-sm">{% icon "user" 16 %} Sign in</a>
+        {% endif %}
       </div>
 
-      <div class="flex items-center gap-2 md:gap-4">
-        <button type="button" class="btn-outline relative" data-cart-toggle
-                {% if user.is_authenticated %}hx-get="/cart" hx-target="#cart-drawer-body" hx-trigger="click"{% else %}data-href="/auth/login?next={{ request.path|urlencode }}"{% endif %}
-                aria-label="Open cart">
-          {% icon "shopping-cart" 16 %}
-          {% include "cart/_cart_count.html" %}
-        </button>
-        <button type="button" class="btn-icon btn-ghost" data-theme-toggle aria-label="Toggle theme">
-          <span class="dark:hidden">{% icon "moon" 18 %}</span>
-          <span class="hidden dark:inline">{% icon "sun" 18 %}</span>
-        </button>
-
-        <div class="hidden md:block">
-          {% if user.is_authenticated %}
-            <div class="relative" data-dropdown>
-              <button type="button" class="btn-outline" data-dropdown-toggle aria-haspopup="true">
-                {% icon "user" 16 %} {{ user.display_name }}
-              </button>
-              <div class="absolute right-0 mt-2 hidden w-48 rounded-md border border-border bg-card p-1 shadow-lg" data-dropdown-menu>
-                <a href="/profile" class="block rounded px-3 py-2 text-sm hover:bg-muted">Profile</a>
-                <a href="/orders" class="block rounded px-3 py-2 text-sm hover:bg-muted">Orders</a>
-                <a href="/planner" class="block rounded px-3 py-2 text-sm hover:bg-muted">My plans</a>
-                <form method="post" action="/auth/logout">{% csrf_token %}
-                  <button class="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm hover:bg-muted">{% icon "log-out" 16 %} Sign Out</button>
-                </form>
-              </div>
-            </div>
-          {% else %}
-            <a href="/auth/login" class="btn-outline">{% icon "user" 16 %} Sign In</a>
-          {% endif %}
-        </div>
-
-        <button type="button" class="btn-icon btn-ghost md:hidden" data-menu-toggle aria-label="Menu">{% icon "menu" 20 %}</button>
-      </div>
+      <button type="button" class="btn-icon btn-ghost lg:hidden" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">{% icon "menu" 20 %}</button>
     </div>
+  </nav>
 
-    <div class="mt-4 hidden flex-col gap-4 pb-4 md:hidden" data-mobile-menu>
-      <a href="/" class="nav-link">Home</a>
-      <a href="/shop" class="nav-link">Shop</a>
-      <a href="/planner" class="nav-link">3D Planner</a>
-      <a href="/search" class="nav-link">Search</a>
-      {% if user.is_authenticated %}
-        {% if user.is_team %}<a href="/admin" class="nav-link">Admin</a>{% endif %}
-        <a href="/profile" class="nav-link">Profile</a>
-        <a href="/orders" class="nav-link">Orders</a>
-        <form method="post" action="/auth/logout">{% csrf_token %}
-          <button class="btn-outline w-full">{% icon "log-out" 16 %} Sign Out</button>
-        </form>
-      {% else %}
-        <a href="/auth/login" class="btn-outline w-full">{% icon "user" 16 %} Sign In</a>
-      {% endif %}
+  <div id="mobile-menu" class="hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-border bg-background lg:hidden" data-mobile-menu>
+    <div class="container-wide space-y-6 py-6">
+      {% for group in nav_groups %}
+        <div>
+          <p class="eyebrow">{{ group.label }}</p>
+          <ul class="space-y-1">{% for item in group.items %}<li><a href="{{ item.href }}" class="block rounded-md py-2.5 text-lg">{{ item.label }}</a></li>{% endfor %}</ul>
+        </div>
+      {% endfor %}
+      <ul class="space-y-1 border-t border-border pt-4">
+        {% for link in nav_links %}<li><a href="{{ link.href }}" class="block py-2.5 text-lg">{{ link.label }}</a></li>{% endfor %}
+        {% if user.is_authenticated %}
+          <li><a href="/dashboard" class="block py-2.5 text-lg">Dashboard</a></li>
+          <li><a href="/orders" class="block py-2.5 text-lg">Orders</a></li>
+          <li><a href="/profile" class="block py-2.5 text-lg">Account settings</a></li>
+          {% if user.is_team %}<li><a href="/admin" class="block py-2.5 text-lg">Admin dashboard</a></li>{% endif %}
+        {% endif %}
+      </ul>
+      <div class="flex flex-col gap-3">
+        <a href="/studio" class="btn-primary btn-lg">Start your design</a>
+        {% if user.is_authenticated %}
+          <form method="post" action="/auth/logout">{% csrf_token %}<button class="btn-outline btn-lg w-full">Sign out</button></form>
+        {% else %}
+          <a href="/auth/login" class="btn-outline btn-lg">Sign in</a>
+        {% endif %}
+      </div>
     </div>
   </div>
-</nav>
+</header>

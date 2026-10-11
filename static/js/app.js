@@ -17,20 +17,45 @@
     }
   });
 
-  // Mobile menu + dropdowns
+  // Mobile menu + dropdowns (aria-expanded kept in sync; Escape closes)
+  function closeMenus(except) {
+    $$("[data-dropdown]").forEach((dd) => {
+      const menu = $("[data-dropdown-menu]", dd);
+      if (dd === except || !menu) return;
+      menu.classList.add("hidden");
+      const t = $("[data-dropdown-toggle]", dd);
+      if (t) t.setAttribute("aria-expanded", "false");
+    });
+  }
   document.addEventListener("click", (e) => {
     const menuToggle = e.target.closest("[data-menu-toggle]");
     if (menuToggle) {
       const menu = $("[data-mobile-menu]");
-      menu.classList.toggle("hidden");
-      menu.classList.toggle("flex");
+      const open = menu.classList.toggle("hidden") === false;
+      menuToggle.setAttribute("aria-expanded", String(open));
     }
     const ddToggle = e.target.closest("[data-dropdown-toggle]");
-    $$("[data-dropdown]").forEach((dd) => {
+    if (ddToggle) {
+      const dd = ddToggle.closest("[data-dropdown]");
       const menu = $("[data-dropdown-menu]", dd);
-      if (ddToggle && dd.contains(ddToggle)) menu.classList.toggle("hidden");
-      else if (!dd.contains(e.target)) menu.classList.add("hidden");
-    });
+      const open = menu.classList.contains("hidden");
+      closeMenus(dd);
+      menu.classList.toggle("hidden", !open);
+      ddToggle.setAttribute("aria-expanded", String(open));
+      if (open) { const first = $("a, button", menu); if (first && e.detail === 0) first.focus(); }
+    } else if (!e.target.closest("[data-dropdown-menu]")) {
+      closeMenus();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = $$("[data-dropdown]").find((dd) => { const m = $("[data-dropdown-menu]", dd); return m && !m.classList.contains("hidden"); });
+    closeMenus();
+    if (open) $("[data-dropdown-toggle]", open).focus();
+  });
+  document.addEventListener("focusin", (e) => {
+    const dd = e.target.closest("[data-dropdown]");
+    if (!dd) closeMenus();
   });
 
   // Cart drawer
@@ -102,6 +127,12 @@
     const msg = e.target.dataset && e.target.dataset.confirm;
     if (msg && !window.confirm(msg)) e.preventDefault();
   }, true);
+
+  // Before/after comparison sliders
+  document.addEventListener("input", (e) => {
+    if (!e.target.matches("[data-compare-range]")) return;
+    e.target.closest("[data-compare]").style.setProperty("--pos", e.target.value + "%");
+  });
 
   // <select data-autosubmit> submits its form on change.
   document.addEventListener("change", (e) => {

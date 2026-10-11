@@ -1,0 +1,30 @@
+<div {% if session.status == "processing" %}hx-get="/studio/{{ session.pk }}/status" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+  {% if session.status == "completed" and session.result_image %}
+    <div class="mb-3 flex items-center justify-between"><p class="eyebrow mb-0">6 · Review</p><span class="text-xs text-muted-foreground">Generated with {{ session.provider }}</span></div>
+    <div class="compare media-frame aspect-[3/2]" data-compare style="--pos:50%">
+      <img src="/studio/{{ session.pk }}/result" alt="AI-generated redesign of your {{ session.get_room_type_display|lower }}" />
+      <img src="/studio/{{ session.pk }}/photo" alt="Your original room photo" class="compare-before" />
+      <span class="compare-tag left-4">Your room</span><span class="compare-tag right-4">Redesign</span>
+      <input type="range" min="0" max="100" value="50" class="compare-range" aria-label="Compare your room with the redesign" data-compare-range />
+      <span class="compare-handle" aria-hidden="true"></span>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <a href="/studio/{{ session.pk }}/result" download="housemax-design.png" class="btn-outline btn-sm">Download</a>
+      <a href="/contact?enquiry=design" class="btn-ghost btn-sm">Ask a designer to refine it</a>
+    </div>
+  {% else %}
+    <figure class="media-frame aspect-[3/2]">
+      <img src="/studio/{{ session.pk }}/photo" alt="Your room photo" />
+      {% if session.status == "processing" %}
+        <figcaption class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/45 text-white" role="status" aria-live="polite">
+          <span class="spinner border-white border-t-transparent"></span><span>Generating your design…</span><span class="text-xs text-white/70">This page updates by itself.</span>
+        </figcaption>
+      {% endif %}
+    </figure>
+    {% if session.status == "failed" %}
+      <p class="mt-3 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">{{ session.error|default:"Generation failed." }} Your brief is saved, so you can try again.</p>
+    {% else %}
+      <p class="mt-3 text-sm text-muted-foreground">{% if session.status == "processing" %}Started {{ session.generation_started_at|timesince }} ago.{% else %}Your original photo. The redesign will appear here.{% endif %}</p>
+    {% endif %}
+  {% endif %}
+</div>

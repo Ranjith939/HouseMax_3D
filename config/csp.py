@@ -33,6 +33,7 @@ class ContentSecurityPolicyMiddleware:
         if request.path.startswith(EXEMPT_PREFIXES):
             response.headers.pop("X-Frame-Options", None)
             return response
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\")")
         if "Content-Security-Policy" not in response.headers:
             directives = dict(POLICY)
             directives["script-src"] = [*POLICY["script-src"], f"'nonce-{request.csp_nonce}'"]

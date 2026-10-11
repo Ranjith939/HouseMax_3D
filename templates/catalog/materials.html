@@ -1,0 +1,87 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Materials Library | HOUSEMAX{% endblock %}
+{% block description %}Woods, stones, plasters, fabrics and metals from the HOUSEMAX materials library, plus furniture collections to pair with them.{% endblock %}
+{% block head_js %}{% include "partials/_three_importmap.html" %}<script type="module" src="{% static 'js/three/swatches.js' %}"></script>{% endblock %}
+{% block content %}
+<header class="container-wide pb-10 pt-10 md:pt-16">
+  <p class="eyebrow">Materials library</p>
+  <div class="grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
+    <h1 class="display-xl">The finish is<br />the feeling.</h1>
+    <p class="lede">Every finish here is the same material used in the HOUSEMAX 3D rooms, so you can open it in the explorer and see it on a wall, a floor or a sofa.</p>
+  </div>
+  {% if project %}<p class="notice mt-8">Showing the palette of <a class="link-arrow" href="{{ project.get_absolute_url }}">{{ project.title }}</a>. Highlighted finishes are used in that project.</p>{% endif %}
+  <nav class="mt-10 flex flex-wrap gap-2" aria-label="Filter finishes">
+    <a href="/materials" class="chip {% if not category %}is-active{% endif %}">All finishes</a>
+    {% for value, label in categories %}<a href="/materials?category={{ value }}" class="chip {% if category == value %}is-active{% endif %}">{{ label }}</a>{% endfor %}
+    <a href="#furniture" class="chip">Furniture collections</a>
+  </nav>
+</header>
+
+<div class="container-wide space-y-20">
+  {% for group, finishes in groups.items %}
+    <section aria-labelledby="g-{{ forloop.counter }}">
+      <div class="mb-8 flex items-end justify-between border-b border-border pb-4">
+        <h2 id="g-{{ forloop.counter }}" class="display-md">{{ group }}</h2>
+        <p class="text-sm text-muted-foreground">{{ finishes|length }} finish{{ finishes|length|pluralize:"es" }}</p>
+      </div>
+      <ul class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {% for f in finishes %}
+          <li id="{{ f.slug }}" class="material-card {% if f.pk in highlight %}is-highlight{% endif %}">
+            <div class="media-frame aspect-[4/3]">
+              <canvas class="h-full w-full" width="512" height="384" data-swatch="{{ f.pattern }}" data-color="{{ f.base_color }}" data-metal="{{ f.metalness }}" role="img" aria-label="Texture sample of {{ f.name }}"></canvas>
+              {% if f.pk in highlight %}<span class="absolute left-3 top-3 badge-primary">In {{ project.title }}</span>{% endif %}
+            </div>
+            <div class="mt-5 flex items-start justify-between gap-4">
+              <h3 class="font-display text-2xl">{{ f.name }}</h3>
+              <span class="mt-1 h-6 w-6 shrink-0 rounded-full border border-black/10" style="background:{{ f.base_color }}" title="{{ f.base_color }}"></span>
+            </div>
+            <p class="mt-2 text-muted-foreground">{{ f.description }}</p>
+            <dl class="meta-list mt-4">
+              {% if f.best_for %}<dt>Best for</dt><dd>{{ f.best_for }}</dd>{% endif %}
+              {% if f.care %}<dt>Care</dt><dd>{{ f.care }}</dd>{% endif %}
+              <dt>Finish</dt><dd>{% if f.roughness < 0.25 %}Polished{% elif f.roughness < 0.6 %}Satin{% else %}Matt{% endif %}{% if f.metalness > 0.5 %} metal{% endif %}</dd>
+            </dl>
+            <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {% if f.explorer_url %}<a href="{{ f.explorer_url }}" class="link-arrow">View in 3D</a>{% endif %}
+              {% if f.shop_query %}<a href="/shop?search={{ f.shop_query|urlencode }}" class="link-arrow">Shop pieces</a>{% endif %}
+              {% for p in f.projects.all|slice:":2" %}<a href="{{ p.get_absolute_url }}" class="text-muted-foreground hover:text-foreground">In {{ p.title }}</a>{% endfor %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  <section id="furniture" aria-labelledby="furniture-title" class="scroll-mt-24">
+    <div class="mb-10 grid gap-6 border-b border-border pb-6 md:grid-cols-[1.4fr_1fr] md:items-end">
+      <h2 id="furniture-title" class="display-lg">Furniture collections</h2>
+      <p class="text-muted-foreground">Live from the shop: prices, stock and details as listed in the catalogue.</p>
+    </div>
+    <div class="space-y-16">
+      {% for cat, items, total in collections %}
+        <div>
+          <div class="mb-6 flex items-end justify-between gap-4">
+            <h3 class="font-display text-2xl">{{ cat.name }}</h3>
+            <a href="/shop?category={{ cat.pk }}" class="link-arrow text-sm">All {{ total }} piece{{ total|pluralize }}</a>
+          </div>
+          <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {% for p in items %}
+              <li class="group">
+                <a href="/shop/{{ p.pk }}" class="media-frame block aspect-square"><img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" /></a>
+                <div class="mt-3 flex items-start justify-between gap-3">
+                  <a href="/shop/{{ p.pk }}" class="font-medium hover:text-primary">{{ p.name }}</a>
+                  <span class="whitespace-nowrap font-semibold">{{ p.price|inr }}</span>
+                </div>
+                <p class="mt-1 text-sm text-muted-foreground">
+                  {% if p.material %}{{ p.material }} · {% endif %}{% if p.color %}{{ p.color }} · {% endif %}{% if p.dimensions %}{{ p.dimensions }} · {% endif %}
+                  {% if p.in_stock %}<span class="text-green-700 dark:text-green-400">In stock</span>{% else %}<span class="text-destructive">Out of stock</span>{% endif %}
+                </p>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

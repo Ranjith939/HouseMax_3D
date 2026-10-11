@@ -1,0 +1,4 @@
+{% load static %}{% get_static_prefix as STATIC_PREFIX %}<script type="importmap" nonce="{{ csp_nonce }}">
+{"imports": {"three": "{% static 'vendor/three/three.module.js' %}", "three/addons/": "{{ STATIC_PREFIX }}vendor/three/addons/"}}
+</script>
+<link rel="modulepreload" href="{% static 'vendor/three/three.module.js' %}" />

@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     "search",
     "marketing",
     "staff",
+    "experience",
+    "inspiration",
+    "studio",
 ]
 
 MIDDLEWARE = [
@@ -152,8 +155,27 @@ PAYMENTS_DEMO_MODE = env.bool("PAYMENTS_DEMO_MODE", default=not STRIPE_SECRET_KE
 # AI assistant
 OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
 OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-4o-mini")
+OPENAI_IMAGE_MODEL = env("OPENAI_IMAGE_MODEL", default="gpt-image-1")
+# The AI Design Studio only generates when an image service is configured; otherwise it shows a clear
+# "not connected" state and never fabricates results.
+STUDIO_GENERATION_ENABLED = env.bool("STUDIO_GENERATION_ENABLED", default=True)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 
 GA_MEASUREMENT_ID = env("GA_MEASUREMENT_ID", default="")
+
+# Public contact details: shown only when configured (nothing is invented).
+CONTACT_DETAILS = {
+    "email": env("CONTACT_EMAIL", default=""),
+    "phone": env("CONTACT_PHONE", default=""),
+    "address": env("CONTACT_ADDRESS", default=""),
+    "hours": env("CONTACT_HOURS", default=""),
+    "instagram": env("SOCIAL_INSTAGRAM", default=""),
+    "pinterest": env("SOCIAL_PINTEREST", default=""),
+    "facebook": env("SOCIAL_FACEBOOK", default=""),
+}
+# Enquiry notifications go to MANAGERS, e.g. MANAGERS=Studio:studio@example.com
+MANAGERS = [tuple(m.split(":", 1)) for m in env.list("MANAGERS", default=[]) if ":" in m]
 
 LOG_DIR = Path(env("LOG_DIR", default=str(BASE_DIR / "logs")))
 LOG_DIR.mkdir(exist_ok=True)

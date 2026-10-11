@@ -105,3 +105,18 @@ class StripeCheckoutTests(TestCase):
         response = self.client.post("/payment/webhook", "{}", content_type="application/json",
                                     HTTP_STRIPE_SIGNATURE="bad")
         self.assertEqual(response.status_code, 400)
+
+
+@override_settings(PAYMENTS_DEMO_MODE=True)
+class ConfirmationEmailTests(TestCase):
+    def test_paid_order_sends_receipt(self):
+        from django.core import mail
+
+        user = User.objects.create_user("a@example.com", "pw-12345678")
+        product = Product.objects.create(name="Lamp", price=Decimal("500"), stock_quantity=3)
+        CartItem.objects.create(user=user, product=product)
+        self.client.force_login(user)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post("/payment/create-intent", SHIPPING)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(Order.objects.get().order_number, mail.outbox[0].subject)

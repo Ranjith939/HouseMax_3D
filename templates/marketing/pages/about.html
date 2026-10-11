@@ -1,0 +1,81 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}About | HOUSEMAX{% endblock %}
+{% block description %}HOUSEMAX brings architecture, 3D visualisation and AI-assisted design together so you can design a home you'll love before you commit.{% endblock %}
+{% block main_class %}pt-16{% endblock %}
+{% block content %}
+<section class="relative h-[86vh] min-h-[30rem] overflow-hidden bg-ink text-white">
+  <img src="{% static 'img/renders/walnut-living-overview.webp' %}" alt="Cutaway render of an open-plan living and dining room" class="h-full w-full object-cover opacity-70" />
+  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+  <div class="container-wide absolute inset-x-0 bottom-0 pb-16">
+    <p class="eyebrow !text-white/80">About HOUSEMAX</p>
+    <h1 class="display-xl max-w-4xl">Design the room before you build it.</h1>
+  </div>
+</section>
+
+<section class="container-wide section grid gap-12 md:grid-cols-12">
+  <p class="eyebrow md:col-span-3">01 · The vision</p>
+  <div class="md:col-span-8">
+    <p class="display-md reveal">Most of us furnish a home one purchase at a time and hope it comes together. HOUSEMAX is built so you can see the whole room first: its light, its materials, its furniture, before you spend.</p>
+    <p class="lede mt-8 reveal">We combine the craft of interior design with tools that used to belong only to architects: a 3D planner, a materials library you can apply to real surfaces, and an AI studio that can restyle a photo of your own room.</p>
+  </div>
+</section>
+
+<section class="bg-stone">
+  <div class="container-wide section grid items-center gap-12 md:grid-cols-2">
+    <figure class="media-frame aspect-[4/5] reveal"><img src="{% static 'img/story/scene-1.webp' %}" alt="Blueprint view of an empty architectural shell" loading="lazy" /></figure>
+    <div>
+      <p class="eyebrow">02 · Architecture, technology, creativity</p>
+      <h2 class="display-lg reveal">A blueprint, a material, an idea.</h2>
+      <p class="lede mt-6 reveal">Every HOUSEMAX room starts as a measured shell, the same way an architect works. Structure comes next, then furniture, then finishes. Technology makes each step visible; creativity decides what goes in it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container-wide section grid items-center gap-12 md:grid-cols-2">
+  <div class="md:order-2"><figure class="media-frame aspect-[4/5] reveal"><img src="{% static 'img/story/scene-5.webp' %}" alt="Living room with interface panels and material swatches floating around the furniture" loading="lazy" /></figure></div>
+  <div>
+    <p class="eyebrow">03 · How AI helps</p>
+    <h2 class="display-lg reveal">Faster ideas. Your decisions.</h2>
+    <p class="lede mt-6 reveal">AI is good at producing options quickly: a new palette on your sofa wall, a different floor, a calmer layout. It's a sketchbook, not a designer. When an idea is worth pursuing, our designers help you make it buildable.</p>
+    <a href="/studio" class="link-arrow mt-8">Try the AI Design Studio</a>
+  </div>
+</section>
+
+<section class="bg-ink text-white">
+  <div class="container-wide section">
+    <p class="eyebrow !text-white/70">04 · Personalisation</p>
+    <h2 class="display-lg max-w-3xl">What we believe about good interiors.</h2>
+    <ul class="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      {% for title, text in principles %}
+        <li class="reveal border-t border-white/20 pt-6" style="--delay:{{ forloop.counter0 }}00ms"><h3 class="font-display text-2xl">{{ title }}</h3><p class="mt-3 text-white/75">{{ text }}</p></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="container-wide section">
+  <p class="eyebrow">05 · From inspiration to visualisation</p>
+  <h2 class="display-lg max-w-3xl">The process.</h2>
+  <ol class="mt-14 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-5">
+    {% for title, text, href in process %}
+      <li class="reveal bg-background p-6" style="--delay:{{ forloop.counter0 }}00ms">
+        <p class="font-display text-4xl text-primary">{{ forloop.counter|stringformat:"02d" }}</p>
+        <h3 class="mt-4 text-lg font-semibold">{{ title }}</h3>
+        <p class="mt-2 text-sm text-muted-foreground">{{ text }}</p>
+        <a href="{{ href }}" class="link-arrow mt-4 text-sm">Go</a>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="container-wide pb-8">
+  <div class="relative overflow-hidden rounded-lg bg-ink text-white">
+    <img src="{% static 'img/renders/penthouse-dining.webp' %}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-40" loading="lazy" />
+    <div class="relative p-10 md:p-20">
+      <p class="eyebrow !text-white/80">06 · Begin</p>
+      <h2 class="display-lg max-w-2xl">Start with the room you already have.</h2>
+      <div class="mt-8 flex flex-wrap gap-3"><a href="/studio" class="btn-primary btn-lg">Start Your Design</a><a href="/contact" class="btn btn-lg border border-white/40 text-white hover:bg-white/10">Talk to us</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

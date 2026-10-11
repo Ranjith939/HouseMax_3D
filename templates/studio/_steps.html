@@ -1,0 +1,7 @@
+<ol class="studio-steps" aria-label="Progress">
+  {% for name in steps %}
+    <li class="{% if forloop.counter < current %}is-done{% elif forloop.counter == current %}is-current{% endif %}" {% if forloop.counter == current %}aria-current="step"{% endif %}>
+      <span>{{ forloop.counter }}</span>{{ name }}
+    </li>
+  {% endfor %}
+</ol>

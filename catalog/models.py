@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
@@ -59,6 +60,10 @@ class Product(models.Model):
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     trending = models.BooleanField(default=False, db_index=True)
     stock_quantity = models.PositiveIntegerField(default=0)
+    # Optional specification details; shown only when filled in (never invented for seed data).
+    dimensions = models.CharField(max_length=120, blank=True, help_text="e.g. W 330 × D 98 × H 78 cm")
+    material = models.CharField(max_length=120, blank=True)
+    color = models.CharField(max_length=60, blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -84,6 +89,60 @@ class Product(models.Model):
         if self.image_url.startswith("/"):
             return self.image_url
         return product_image(self.name) or self.image_url or "/placeholder.svg"
+
+
+class MaterialFinish(models.Model):
+    """A finish in the materials library. Pattern + colour + roughness drive the procedural swatch and,
+    when scene_category/scene_key are set, the matching finish in the 3D explorer."""
+
+    class Category(models.TextChoices):
+        FLOORING = "flooring", "Flooring"
+        WALL = "wall", "Wall finishes"
+        WOOD = "wood", "Wood finishes"
+        STONE = "stone", "Stone & marble"
+        FABRIC = "fabric", "Fabrics"
+        METAL = "metal", "Metals"
+
+    class Pattern(models.TextChoices):
+        MARBLE = "marble"
+        WOOD = "wood"
+        PLANKS = "planks"
+        FABRIC = "fabric"
+        PLASTER = "plaster"
+        CONCRETE = "concrete"
+        TERRAZZO = "terrazzo"
+        SOLID = "solid"
+
+    class SceneCategory(models.TextChoices):
+        WOOD = "wood", "Wood"
+        STONE = "stone", "Floor stone"
+        FABRIC = "fabric", "Upholstery"
+        WALLS = "walls", "Walls"
+
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(unique=True)
+    category = models.CharField(max_length=12, choices=Category.choices, db_index=True)
+    description = models.TextField(blank=True)
+    pattern = models.CharField(max_length=12, choices=Pattern.choices, default=Pattern.SOLID)
+    base_color = models.CharField(max_length=7, default="#cccccc", help_text="Hex colour, e.g. #d9bc93")
+    roughness = models.DecimalField(max_digits=3, decimal_places=2, default=Decimal("0.5"))
+    metalness = models.DecimalField(max_digits=3, decimal_places=2, default=Decimal("0"))
+    best_for = models.CharField(max_length=200, blank=True)
+    care = models.CharField(max_length=200, blank=True)
+    scene_category = models.CharField(max_length=10, choices=SceneCategory.choices, blank=True)
+    scene_key = models.CharField(max_length=30, blank=True, help_text="Option key in the 3D scene (VARIANTS)")
+    shop_query = models.CharField(max_length=60, blank=True, help_text="Search term for related products")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["category", "sort_order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def explorer_url(self):
+        return f"/explore-3d?{self.scene_category}={self.scene_key}" if self.scene_key else ""
 
 
 # Keyword -> curated photo in public/products, ported from Shop.tsx getProductImage().

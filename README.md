@@ -34,7 +34,14 @@ The app has been ported to **Django 5.2 + HTMX + Tailwind CSS v4 + PostgreSQL**,
 | `consultations` | Free design consultation form (with honeypot) |
 | `planner` | Blueprint3D planner/viewer pages and saved plans |
 | `marketing` | Home page, sitemap, AI assistant API (OpenAI, server-side) |
-| `staff` | `/admin` dashboard: stats, products, orders, users, consultations (Django admin is at `/django-admin/`) |
+| `staff` | `/admin` dashboard: stats, products, orders, users, consultations, enquiries (Django admin is at `/django-admin/`) |
+| `inspiration` | Design gallery (`/gallery`) and concept projects (`/projects`) with original 3D renders |
+| `studio` | AI Design Studio (`/studio`): room photo upload, brief, generation, before/after |
+| `experience` | Interactive 3D Explorer (`/explore-3d`) |
+
+Other pages: materials library (`/materials`), about (`/about`), contact (`/contact`), user dashboard
+(`/dashboard`) and the homepage 3D scroll story. See [`docs/AUDIT.md`](docs/AUDIT.md) for the page inventory
+and open items, and [`docs/3D_ASSETS.md`](docs/3D_ASSETS.md) for the 3D scenes.
 
 ### Run it locally
 
@@ -45,7 +52,7 @@ cat .env.example >> .env       # Django reads .env too; Vite only uses the VITE_
 createdb housemax              # or: docker compose up db
 python manage.py migrate
 python manage.py createcachetable
-python manage.py seed_products         # loads the Supabase seed catalogue, prices converted to INR
+python manage.py seed_content          # catalogue (prices in INR), materials library and concept projects
 python manage.py createsuperuser
 python manage.py tailwind runserver    # builds CSS with the Tailwind standalone CLI and starts the server
 ```

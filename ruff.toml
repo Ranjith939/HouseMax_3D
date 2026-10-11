@@ -4,3 +4,9 @@ extend-exclude = ["node_modules", "public", "src", "supabase", "unzipped_bp3d", 
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
+[lint.per-file-ignores]
+# prose-heavy content/data modules and tests
+"*/content.py" = ["E501"]
+"marketing/story.py" = ["E501"]
+"*/tests.py" = ["E501"]

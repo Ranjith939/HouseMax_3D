@@ -50,3 +50,9 @@ def stars(rating):
 @register.filter
 def in_set(value, collection):
     return value in (collection or ())
+
+
+@register.simple_tag(takes_context=True)
+def active_any(context, prefixes):
+    path = context["request"].path
+    return "is-active" if any(path.startswith(p) for p in prefixes) else ""

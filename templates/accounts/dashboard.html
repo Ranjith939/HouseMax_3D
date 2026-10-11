@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | HOUSEMAX{% endblock %}
+{% block content %}
+<div class="container-wide pb-16 pt-8">
+  <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <div>
+      <p class="eyebrow">Your HOUSEMAX</p>
+      <h1 class="display-lg">Welcome back, {{ user.first_name|default:user.display_name }}.</h1>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="/studio/new" class="btn-primary">New design</a>
+      <a href="/profile" class="btn-outline">{% icon "settings" 16 %} Account settings</a>
+    </div>
+  </div>
+
+  <section class="mb-16" aria-labelledby="d-designs">
+    <div class="mb-6 flex items-end justify-between"><h2 id="d-designs" class="display-md">Your designs</h2>{% if session_count %}<a href="/studio" class="link-arrow text-sm">Studio</a>{% endif %}</div>
+    {% if sessions %}
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{% for s in sessions %}{% include "studio/_session_card.html" %}{% endfor %}</ul>
+    {% else %}
+      <div class="notice flex flex-wrap items-center justify-between gap-4"><p>No designs yet. Upload a room photo to start one; you can resume it any time.</p><a href="/studio/new" class="btn-outline btn-sm">Upload a photo</a></div>
+    {% endif %}
+  </section>
+
+  <div class="grid gap-16 lg:grid-cols-2">
+    <section aria-labelledby="d-saved">
+      <div class="mb-6 flex items-end justify-between"><h2 id="d-saved" class="display-md">Saved interiors</h2><a href="/gallery" class="link-arrow text-sm">Gallery</a></div>
+      {% if saved_designs %}
+        <ul class="grid grid-cols-2 gap-4">
+          {% for sd in saved_designs %}<li><a href="{{ sd.image.project.get_absolute_url }}" class="group block"><div class="media-frame aspect-[16/10]"><img src="{{ sd.image.url }}" alt="{{ sd.image.alt }}" loading="lazy" /></div><p class="mt-2 text-sm font-medium group-hover:text-primary">{{ sd.image.title }}</p><p class="text-xs text-muted-foreground">{{ sd.image.project.title }}</p></a></li>{% endfor %}
+        </ul>
+      {% else %}<p class="text-muted-foreground">Tap the heart on any gallery image to keep it here.</p>{% endif %}
+    </section>
+
+    <section aria-labelledby="d-plans">
+      <div class="mb-6 flex items-end justify-between"><h2 id="d-plans" class="display-md">3D plans</h2><a href="/planner" class="link-arrow text-sm">Planner</a></div>
+      {% if plans %}
+        <ul class="divide-y divide-border rounded-lg border border-border">
+          {% for plan in plans %}<li class="flex items-center justify-between gap-4 p-4"><div><p class="font-medium">{{ plan.name }}</p><p class="text-xs text-muted-foreground">Updated {{ plan.updated_at|timesince }} ago</p></div><a href="/planner/view?plan={{ plan.pk }}" class="btn-outline btn-sm">Open in 3D</a></li>{% endfor %}
+        </ul>
+      {% else %}<p class="text-muted-foreground">Plans you save from the 3D planner appear here.</p>{% endif %}
+    </section>
+
+    <section aria-labelledby="d-recent">
+      <h2 id="d-recent" class="display-md mb-6">Recently viewed projects</h2>
+      {% if recent_projects %}
+        <ul class="grid grid-cols-2 gap-4">
+          {% for p in recent_projects %}{% with h=p.hero %}<li><a href="{{ p.get_absolute_url }}" class="group block"><div class="media-frame aspect-[16/10]">{% if h %}<img src="{{ h.url }}" alt="{{ h.alt }}" loading="lazy" />{% endif %}</div><p class="mt-2 text-sm font-medium group-hover:text-primary">{{ p.title }}</p></a></li>{% endwith %}{% endfor %}
+        </ul>
+      {% else %}<p class="text-muted-foreground">Projects you open will show up here. <a href="/projects" class="link-arrow">Browse projects</a></p>{% endif %}
+    </section>
+
+    <section aria-labelledby="d-fav">
+      <div class="mb-6 flex items-end justify-between"><h2 id="d-fav" class="display-md">Favourite pieces</h2><a href="/shop" class="link-arrow text-sm">Shop</a></div>
+      {% if favorites %}
+        <ul class="space-y-3">{% for fav in favorites %}<li><a href="/shop/{{ fav.product.pk }}" class="flex items-center gap-3 hover:text-primary"><img src="{{ fav.product.image }}" alt="" class="h-14 w-14 rounded object-cover" loading="lazy" /><span class="flex-1 text-sm">{{ fav.product.name }}</span><span class="text-sm font-medium">{{ fav.product.price|inr }}</span></a></li>{% endfor %}</ul>
+      {% else %}<p class="text-muted-foreground">Heart products in the shop to compare them later.</p>{% endif %}
+    </section>
+
+    <section aria-labelledby="d-orders">
+      <div class="mb-6 flex items-end justify-between"><h2 id="d-orders" class="display-md">Orders</h2><a href="/orders" class="link-arrow text-sm">All orders</a></div>
+      {% for order in orders %}
+        <a href="/orders/{{ order.pk }}" class="mb-2 flex items-center justify-between rounded-md border border-border p-3 text-sm hover:bg-muted"><span>{{ order.order_number }} · {{ order.total_amount|inr }}</span><span class="badge-{{ order.status }}">{{ order.get_status_display }}</span></a>
+      {% empty %}<p class="text-muted-foreground">No orders yet.</p>{% endfor %}
+    </section>
+
+    <section aria-labelledby="d-req">
+      <h2 id="d-req" class="display-md mb-6">Consultations & enquiries</h2>
+      {% for r in requests %}
+        <div class="mb-2 flex items-center justify-between rounded-md border border-border p-3 text-sm"><span>{% if r.subject %}{{ r.subject }}{% else %}Design consultation · {{ r.get_room_type_display }}{% endif %}</span><span class="badge-muted">{{ r.get_status_display }}</span></div>
+      {% empty %}<p class="text-muted-foreground">Nothing yet. <a class="link-arrow" href="/contact">Contact the studio</a></p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

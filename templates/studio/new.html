@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}New design | AI Design Studio{% endblock %}
+{% block head_js %}<script src="{% static 'js/studio.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="container-wide max-w-5xl pb-16 pt-6">
+  <a href="/studio" class="btn-ghost -ml-4 mb-4">{% icon "arrow-left" 16 %} Studio</a>
+  {% include "studio/_steps.html" with current=1 %}
+  <h1 class="display-lg mt-8">Start with your room.</h1>
+  <p class="lede mt-3">Upload a photo, then tell us what kind of room it is and the style you're after. You can change everything later.</p>
+  <form method="post" enctype="multipart/form-data" class="mt-10 grid gap-10 md:grid-cols-[1.2fr_1fr]" data-upload-form>
+    {% csrf_token %}
+    <div>
+      <label for="{{ form.room_photo.id_for_label }}" class="dropzone" data-dropzone>
+        <img data-preview alt="Preview of your room photo" hidden />
+        <span data-placeholder class="flex flex-col items-center gap-3 text-center text-muted-foreground">
+          {% icon "upload" 32 %}<span class="font-medium text-foreground">Drop a photo here or browse</span><span class="text-sm">{{ form.room_photo.help_text }}</span>
+        </span>
+        <input type="file" name="room_photo" id="{{ form.room_photo.id_for_label }}" accept="image/jpeg,image/png,image/webp" class="sr-only" required />
+      </label>
+      {% for e in form.room_photo.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="space-y-6">
+      {% include "partials/_field.html" with field=form.room_type %}
+      {% include "partials/_field.html" with field=form.style %}
+      <button class="btn-primary btn-lg w-full">Save and continue</button>
+      {% include "studio/_dev_notice.html" %}
+    </div>
+  </form>
+</div>
+{% endblock %}

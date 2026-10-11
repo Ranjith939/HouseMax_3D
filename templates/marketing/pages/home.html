@@ -1,5 +1,11 @@
 {% extends "base.html" %}{% load static %}
 {% block main_class %}{% endblock %}
+{% block head_js %}
+  {% include "partials/_three_importmap.html" %}
+  <script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+  <script src="{% static 'vendor/gsap/ScrollTrigger.min.js' %}" defer></script>
+  <script type="module" src="{% static 'js/three/story.js' %}"></script>
+{% endblock %}
 {% block content %}
 <section class="px-4 pb-12 pt-24">
   <div class="container-page grid items-center gap-12 md:grid-cols-2">
@@ -20,6 +26,8 @@
     </div>
   </div>
 </section>
+
+{% include "marketing/_story.html" %}
 
 <section class="bg-gradient-to-b from-background to-muted/20 px-4 py-20">
   <div class="container-page">
@@ -68,7 +76,7 @@
   <div class="container-page">
     <div class="card reveal lift border-none bg-gradient-to-r from-primary/10 to-secondary/10 p-12 text-center">
       <h2 class="mb-6 text-4xl font-bold">Ready to Get Started?</h2>
-      <p class="mx-auto mb-6 max-w-2xl text-xl text-muted-foreground">Join thousands of homeowners who have transformed their spaces with HOUSEMAX</p>
+      <p class="mx-auto mb-6 max-w-2xl text-xl text-muted-foreground">Plan the room, try the finishes and shop the pieces, all in one place.</p>
       {% if user.is_authenticated %}
         <a href="/planner" class="btn-hero btn-lg group">Open the 3D Planner {% icon "arrow-right" 20 %}</a>
       {% else %}

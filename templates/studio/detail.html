@@ -1,0 +1,87 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ session.display_title }} | AI Design Studio{% endblock %}
+{% block head_js %}<script src="{% static 'js/studio.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="container-wide pb-16 pt-6">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <a href="/studio" class="btn-ghost -ml-4">{% icon "arrow-left" 16 %} Studio</a>
+    <form method="post" action="/studio/{{ session.pk }}/delete" data-confirm="Delete this design and its photos?">{% csrf_token %}<button class="btn-ghost btn-sm text-destructive">{% icon "trash" 14 %} Delete design</button></form>
+  </div>
+  {% include "studio/_steps.html" with current=session.current_step %}
+
+  <div class="mt-10 grid gap-10 lg:grid-cols-[1.25fr_1fr]">
+    <div class="space-y-8 lg:sticky lg:top-24 lg:self-start">
+      <div id="result">{% include "studio/_result.html" %}</div>
+    </div>
+
+    <form method="post" class="space-y-10" novalidate>
+      {% csrf_token %}
+      <div>
+        <p class="eyebrow">Your brief</p>
+        <h1 class="display-md">{{ session.display_title }}</h1>
+      </div>
+      {% for e in form.non_field_errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+
+      <fieldset class="studio-step">
+        <legend><span>2</span> Room</legend>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% include "partials/_field.html" with field=form.room_type %}
+          {% include "partials/_field.html" with field=form.title %}
+        </div>
+      </fieldset>
+
+      <fieldset class="studio-step">
+        <legend><span>3</span> Style</legend>
+        {% include "partials/_field.html" with field=form.style %}
+        <a href="/gallery{% if session.style %}?style={{ session.style }}{% endif %}" class="link-arrow mt-2 text-sm" target="_blank" rel="noopener">See this style in the gallery</a>
+      </fieldset>
+
+      <fieldset class="studio-step">
+        <legend><span>4</span> Customise</legend>
+        <div>
+          <p class="label">Colour palette</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {% for radio in form.palette %}
+              <label class="palette-option">
+                {{ radio.tag }}
+                <span class="flex">{% for key, p in palettes.items %}{% if key == radio.data.value %}{% for c in p.1 %}<span class="h-8 flex-1 first:rounded-l-md last:rounded-r-md" style="background:{{ c }}"></span>{% endfor %}{% endif %}{% endfor %}</span>
+                <span class="mt-2 block text-sm font-medium">{{ radio.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <p class="label">Materials you'd like to see</p>
+          <div class="flex flex-wrap gap-2">
+            {% for cb in form.materials %}
+              <label class="swatch-btn has-[:checked]:border-foreground has-[:checked]:ring-1 has-[:checked]:ring-foreground">{{ cb.tag }}<span class="swatch-dot" data-finish-color="{{ cb.data.value }}"></span>{{ cb.choice_label }}</label>
+            {% endfor %}
+          </div>
+          <a href="/materials" class="link-arrow mt-3 text-sm" target="_blank" rel="noopener">Browse the materials library</a>
+        </div>
+        <div>
+          <p class="label">Furniture</p>
+          <div class="grid gap-2 sm:grid-cols-2">{% for cb in form.furniture %}<label class="flex items-center gap-2 text-sm">{{ cb.tag }} {{ cb.choice_label }}</label>{% endfor %}</div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% include "partials/_field.html" with field=form.budget %}
+        </div>
+        {% include "partials/_field.html" with field=form.notes %}
+      </fieldset>
+
+      <fieldset class="studio-step">
+        <legend><span>5</span> Generate</legend>
+        {% include "studio/_dev_notice.html" %}
+        <div class="flex flex-wrap gap-3">
+          <button name="action" value="save" class="btn-outline btn-lg">Save and continue later</button>
+          <button name="action" value="generate" class="btn-primary btn-lg" {% if not generation_available or session.status == "processing" %}disabled aria-disabled="true"{% endif %}>
+            {% if session.status == "completed" %}Generate a new version{% else %}Generate design{% endif %}
+          </button>
+        </div>
+        {% if generation_available %}<p class="help">Generation usually takes 20–60 seconds. Your photo is sent to the image service only when you press Generate.</p>{% endif %}
+      </fieldset>
+    </form>
+  </div>
+</div>
+{{ finish_colors|json_script:"finish-colors" }}
+{% endblock %}

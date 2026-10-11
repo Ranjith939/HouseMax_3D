@@ -89,7 +89,24 @@ def complete_payment(order_id, payment_intent_id=""):
         Product.objects.filter(pk=item.product_id).update(stock_quantity=F("stock_quantity") - item.quantity)
     CartItem.objects.filter(user=order.user, product_id__in=order.items.values("product_id")).delete()
     log.info("Order %s paid", order.order_number)
+    transaction.on_commit(lambda: send_confirmation(order.pk))
     return order
+
+
+def send_confirmation(order_id):
+    """Email the customer a receipt. Failures are logged; the order itself is already paid."""
+    from django.core.mail import send_mail
+    from django.template.loader import render_to_string
+
+    order = Order.objects.select_related("user").prefetch_related("items").get(pk=order_id)
+    try:
+        send_mail(
+            f"Your HOUSEMAX order {order.order_number}",
+            render_to_string("orders/emails/confirmation.txt", {"order": order, "SITE_URL": settings.SITE_URL}),
+            settings.DEFAULT_FROM_EMAIL, [order.user.email],
+        )
+    except Exception:  # noqa: BLE001
+        log.exception("Could not send confirmation for %s", order.order_number)
 
 
 def mark_payment_failed(order_id):

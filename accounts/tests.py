@@ -97,3 +97,18 @@ class InrFilterTests(TestCase):
         self.assertEqual(inr("999.50"), "₹1,000")
         self.assertEqual(inr(12345678), "₹1,23,45,678")
         self.assertEqual(inr(0), "₹0")
+
+
+class DashboardTests(TestCase):
+    def test_dashboard_shows_only_own_data(self):
+        from planner.models import SavedPlan
+
+        me = User.objects.create_user("me@example.com", "pw-12345678", first_name="Me")
+        other = User.objects.create_user("other@example.com", "pw-12345678")
+        SavedPlan.objects.create(user=me, name="My plan", data={})
+        SavedPlan.objects.create(user=other, name="Their plan", data={})
+        self.assertEqual(self.client.get("/dashboard").status_code, 302)
+        self.client.force_login(me)
+        response = self.client.get("/dashboard")
+        self.assertContains(response, "My plan")
+        self.assertNotContains(response, "Their plan")

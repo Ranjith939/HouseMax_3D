@@ -1,0 +1,15 @@
+{% load housemax %}Hi {{ order.user.first_name|default:order.user.email }},
+
+Thank you for your order {{ order.order_number }}. We've received your payment and are preparing it.
+
+{% for item in order.items.all %}{{ item.quantity }} × {{ item.product_name }} — {{ item.total_price|inr }}
+{% endfor %}
+Subtotal: {{ order.subtotal|inr }}
+Tax: {{ order.tax_amount|inr }}
+Total: {{ order.total_amount|inr }}
+
+Delivery to: {{ order.shipping_address.name }}, {{ order.shipping_one_line }}
+
+Track your order: {{ SITE_URL }}/orders/{{ order.pk }}
+
+— The HOUSEMAX team
