@@ -1,4 +1,4 @@
-"""Seed catalogue converted from supabase/migrations/002_seed_data.sql."""
+"""Seed catalogue: the original HOUSEMAX categories, subcategories and products."""
 
 CATEGORIES = [{'id': '550e8400-e29b-41d4-a716-446655440001',
   'name': 'Furniture',

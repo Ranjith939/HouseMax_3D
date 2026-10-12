@@ -101,8 +101,8 @@ USE_I18N = True
 USE_TZ = True
 
 # Static files. Tailwind compiles assets/source.css -> static/css/app.css.
-# Vite's public/ folder (3D planner, product photos, plans, favicon, robots.txt) is served
-# as-is from the site root so the planner's relative URLs and old image paths keep working.
+# public/ (3D planner, product photos, favicon, robots.txt) is served as-is from the site root so the
+# planner's relative URLs and product image paths work.
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
@@ -149,7 +149,7 @@ TAX_RATE = env.float("TAX_RATE", default=0.08)
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
-# Without Stripe keys, checkout marks orders paid immediately (the React app's simulated payment).
+# Without Stripe keys, checkout marks orders paid immediately (useful for local development).
 PAYMENTS_DEMO_MODE = env.bool("PAYMENTS_DEMO_MODE", default=not STRIPE_SECRET_KEY)
 
 # AI assistant

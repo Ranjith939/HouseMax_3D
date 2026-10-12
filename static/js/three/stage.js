@@ -115,15 +115,6 @@ export function createStage(canvas, { quality = qualityTier(), background = "#ef
   return { renderer, scene, camera, lights, invalidate, tickers, setLightTone, resize, dispose, quality };
 }
 
-const _c1 = new THREE.Color(), _c2 = new THREE.Color();
-export function blendLightTone(stage, fromKey, toKey, t) {
-  const a = VARIANTS.light.options[fromKey], b = VARIANTS.light.options[toKey];
-  _c1.set(a.color); _c2.set(b.color);
-  const c = _c1.lerp(_c2, t);
-  [stage.lights.warmA, stage.lights.warmB, stage.lights.lampLight].forEach((l) => l.color.copy(c));
-  stage.invalidate();
-}
-
 // Project a world-space empty to CSS pixel coordinates inside the canvas.
 const _v = new THREE.Vector3();
 export function toScreen(obj, camera, canvas) {

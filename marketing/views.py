@@ -73,7 +73,7 @@ def _ask_openai(message, history):
 @require_POST
 @ratelimit(key="user", rate="20/m", block=True)
 def ai_chat(request):
-    """Server-side replacement for the Supabase ai-chat edge function."""
+    """AI design assistant: product suggestions from the catalogue, otherwise an OpenAI reply."""
     try:
         payload = json.loads(request.body or b"{}")
     except json.JSONDecodeError:

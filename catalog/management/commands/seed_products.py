@@ -6,7 +6,7 @@ from django.db import transaction
 from catalog import seed_data
 from catalog.models import Category, Product, Subcategory
 
-# Supabase stored USD-ish prices and the React app displayed them x83 as INR; we store INR.
+# The original seed data has USD-ish prices that were displayed x83 as INR; we store INR.
 USD_TO_INR = Decimal("83")
 
 

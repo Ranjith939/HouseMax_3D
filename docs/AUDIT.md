@@ -83,3 +83,12 @@ for staff) that appear only when signed in. The footer mirrors the same structur
 | Enquiry emails | Sent to `MANAGERS` if configured | `MANAGERS` + a real `EMAIL_URL` |
 | Live-site visual check | Not possible from the build environment | Compare the deployed Django site with the Vercel React site after deploy |
 | Secrets in git | `.env` (Supabase, OpenAI, Stripe test keys, Django secret, database URL) is committed | Rotate those keys and remove `.env` from the repository |
+
+## 6. Repository clean-up
+
+The legacy React/Vite app (`src/`, `package.json`, Vite/TypeScript/Tailwind configs), its Supabase project
+(`supabase/`), the `Document Files/` folder, the duplicate Blueprint3D download (`unzipped_bp3d/`), the unused
+built bundle in `public/assets/`, the old planner wrapper pages and Blueprint3D example pages, and empty stray
+files were removed. The repository now contains only the Django app and the assets it serves; everything removed
+remains in git history. The Vercel deployment built the React app, so the site must now be hosted on a Python
+platform (the included `Dockerfile` works on Render, Railway or Fly.io).

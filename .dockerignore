@@ -1,12 +1,9 @@
 .git
 .env
-node_modules
-dist
-src
-supabase
-unzipped_bp3d
-Document Files
 staticfiles
 logs
 media
+.venv
 **/__pycache__
+.django_tailwind_cli
+.ruff_cache

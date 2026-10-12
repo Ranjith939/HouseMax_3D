@@ -718,19 +718,6 @@ export function createRoom() {
   };
 }
 
-// Blend a finish category between two option keys (t: 0..1) by lerping real material properties.
-const _a = new THREE.Color(), _b = new THREE.Color();
-export function blendFinish(room, category, fromKey, toKey, t) {
-  const opts = VARIANTS[category].options;
-  const from = opts[fromKey], to = opts[toKey];
-  if (category === "light") return; // handled by the stage (light colours)
-  room.finishTargets[category].forEach((mat) => {
-    _a.set(from.color); _b.set(to.color);
-    mat.color.copy(_a.lerp(_b, t));
-    if (from.roughness != null && to.roughness != null) mat.roughness = from.roughness + (to.roughness - from.roughness) * t;
-  });
-}
-
 export function setFinish(room, category, key, materialsOverride) {
   const opt = VARIANTS[category]?.options[key];
   if (!opt) return;

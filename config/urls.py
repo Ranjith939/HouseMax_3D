@@ -1,4 +1,4 @@
-"""All routes in one place. Paths match the React app so bookmarks keep working."""
+"""All routes in one place. Paths match the original site so bookmarks keep working."""
 
 from django.conf import settings
 from django.contrib import admin
