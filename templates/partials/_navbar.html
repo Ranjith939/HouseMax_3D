@@ -9,7 +9,7 @@
           <button type="button" class="nav-link {% active_any group.prefixes %} inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
             {{ group.label }} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div class="nav-menu" data-dropdown-menu>
+          <div class="nav-menu hidden" data-dropdown-menu>
             {% for item in group.items %}<a href="{{ item.href }}">{{ item.label }}<small>{{ item.hint }}</small></a>{% endfor %}
           </div>
         </li>
@@ -33,7 +33,7 @@
       <div class="relative hidden lg:block" {% if user.is_authenticated %}data-dropdown{% endif %}>
         {% if user.is_authenticated %}
           <button type="button" class="btn-ghost btn-sm" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">{% icon "user" 16 %} {{ user.display_name }}</button>
-          <div class="nav-menu left-auto right-0 translate-x-0" data-dropdown-menu>
+          <div class="nav-menu hidden left-auto right-0 translate-x-0" data-dropdown-menu>
             <a href="/dashboard">Dashboard<small>Designs, plans and favourites</small></a>
             <a href="/orders">Orders</a>
             <a href="/profile">Account settings</a>
