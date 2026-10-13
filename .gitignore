@@ -16,3 +16,5 @@ static/css/app.css
 .idea/
 .DS_Store
 *.sw?
+.agents
+.env
